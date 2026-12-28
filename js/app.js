@@ -2,6 +2,8 @@
 (function () {
 const DD = window.DD, { $, $$, openProfile, getProfile, thDate, esc } = DD.ui;
 DD.GROUPS = [
+ { k: '', n: 'อ่านลึกทั้งชีวิต', t: 'เริ่มจากอดีตที่ตรวจได้ ต่อด้วยอนาคต ความรัก และกราฟชีวิต', m: [
+  ['timeline','เส้นเวลาชีวิต','ย้อนอดีตให้เช็ก แล้วดู 16 ปีข้างหน้า'],['woo','กลยุทธ์มัดใจ','อ่านใจเขาและวันทองที่ควรลงมือ'],['graph','กราฟชีวิต','12 เรื่องขึ้นลงในรอบ 12 ปี'],['seven','เลข 7 ตัว','21 ช่องชีวิตและเนื้อคู่']] },
  { k: '', n: 'ศาสตร์ไทยและไพ่', t: 'ดวงดาวแบบโหรไทย ไพ่ เลข และลักษณะ', m: [
   ['today','ดวงวันนี้','รายวัน 7 วัน เดือน และปี'],['chart','ผูกดวงชะตา','ลัคนา 12 ภพ ดาว 9 ดวง'],['birthday','ดวงตามวันเกิด','ทักษา สีมงคล ดาวเสวยอายุ'],['sign','ดวง 12 ราศี','นิสัย รัก งาน เงิน'],
   ['tarot','ไพ่ทาโรต์','78 ใบ 6 รูปแบบ'],['siamsi','เซียมซี','เขย่า 28 ใบ พร้อมไม้ปวย'],['numbers','เลขศาสตร์','เบอร์ ชื่อ ทะเบียน วันเกิด'],['match','ดวงสมพงษ์','ความเข้ากันของสองคน'],
@@ -22,7 +24,7 @@ DD.render = (stay) => {
   main.dataset.k = id === 'animal' ? '' : kind(id); main.innerHTML = p.html() + DD.guide(id); if (p.mount) p.mount(main);
   document.title = id === 'home' ? 'ดูดวงครบทุกศาสตร์' : `${p.title} | ดูดวง`;
   $('#who').textContent = pr.sample ? 'ใส่วันเกิด' : pr.name || thDate(pr, true);
-  $('#quick').innerHTML = ['today', 'chart', 'tarot', 'bazi', 'iching', 'natal', 'sky'].map((k) => `<a href="#${k}" ${k === id ? 'aria-current="page"' : ''}>${DD.MENU.find((m) => m[0] === k)[1]}</a>`).join('');
+  $('#quick').innerHTML = ['today', 'timeline', 'woo', 'chart', 'tarot', 'bazi', 'natal'].map((k) => `<a href="#${k}" ${k === id ? 'aria-current="page"' : ''}>${DD.MENU.find((m) => m[0] === k)[1]}</a>`).join('');
   if (stay && last === id) scrollTo(0, y); else { scrollTo(0, 0); if (last !== null) main.focus({ preventScroll: true }); }
   last = id;
 };
