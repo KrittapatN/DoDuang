@@ -1,123 +1,123 @@
 (function (root) {
 const DD = (root.DD = root.DD || {});
 
-DD.MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-DD.MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-DD.DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+DD.MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+DD.MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+DD.DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-/* ดาวไทย ๐–๘ */
+/* Thai planets 0-8 */
 DD.PLANETS = {
-  1: { n: 'อาทิตย์', num: '๑', c: '#d8232f', ink: '#fff', color: 'แดง', el: 'ไฟ', mean: 'ยศศักดิ์ เกียรติ ผู้นำ พ่อ ความมั่นใจ' },
-  2: { n: 'จันทร์', num: '๒', c: '#ffd84d', ink: '#4a1016', color: 'เหลือง ครีม', el: 'ดิน', mean: 'อารมณ์ เสน่ห์ แม่ ความอ่อนโยน การเปลี่ยนแปลง' },
-  3: { n: 'อังคาร', num: '๓', c: '#f58ab0', ink: '#4a1016', color: 'ชมพู', el: 'ลม', mean: 'ความกล้า ขยัน การแข่งขัน พลังกาย ความใจร้อน' },
-  4: { n: 'พุธ', num: '๔', c: '#2f9e5b', ink: '#fff', color: 'เขียว', el: 'น้ำ', mean: 'การพูด การเจรจา ความคิด การค้า การเรียนรู้' },
-  5: { n: 'พฤหัสบดี', num: '๕', c: '#f5832b', ink: '#4a1016', color: 'ส้ม', el: 'ดิน', mean: 'ปัญญา ครู คุณธรรม ผู้ใหญ่อุปถัมภ์ ความสำเร็จ' },
-  6: { n: 'ศุกร์', num: '๖', c: '#58b4e5', ink: '#4a1016', color: 'ฟ้า น้ำเงิน', el: 'น้ำ', mean: 'ความรัก เงินทอง ศิลปะ ความสุข ความงาม' },
-  7: { n: 'เสาร์', num: '๗', c: '#7b4aa8', ink: '#fff', color: 'ม่วง ดำ', el: 'ไฟ', mean: 'ความอดทน ภาระ ความมั่นคง อสังหาริมทรัพย์ บทเรียน' },
-  8: { n: 'ราหู', num: '๘', c: '#565260', ink: '#fff', color: 'เทา ดำ', el: 'ลม', mean: 'ความลุ่มหลง ต่างแดน การเสี่ยง ไหวพริบ สิ่งนอกกรอบ' },
-  0: { n: 'มฤตยู', num: '๐', c: '#0e8f8a', ink: '#fff', color: 'เขียวน้ำทะเล', el: 'ลม', mean: 'การเปลี่ยนแปลงฉับพลัน เทคโนโลยี ความแปลกใหม่' }
+  1: { n: 'Sun', num: '1', c: '#d8232f', ink: '#fff', color: 'red', el: 'Fire', mean: 'rank, honour, leadership, father, confidence' },
+  2: { n: 'Moon', num: '2', c: '#ffd84d', ink: '#4a1016', color: 'yellow, cream', el: 'Earth', mean: 'emotion, charm, mother, gentleness, change' },
+  3: { n: 'Mars', num: '3', c: '#f58ab0', ink: '#4a1016', color: 'pink', el: 'Air', mean: 'courage, hard work, competition, physical energy, impatience' },
+  4: { n: 'Mercury', num: '4', c: '#2f9e5b', ink: '#fff', color: 'green', el: 'Water', mean: 'speech, negotiation, ideas, trade, learning' },
+  5: { n: 'Jupiter', num: '5', c: '#f5832b', ink: '#4a1016', color: 'orange', el: 'Earth', mean: 'wisdom, teachers, virtue, helpful elders, success' },
+  6: { n: 'Venus', num: '6', c: '#58b4e5', ink: '#4a1016', color: 'sky blue, blue', el: 'Water', mean: 'love, money, art, pleasure, beauty' },
+  7: { n: 'Saturn', num: '7', c: '#7b4aa8', ink: '#fff', color: 'purple, black', el: 'Fire', mean: 'patience, duty, stability, property, lessons' },
+  8: { n: 'Rahu', num: '8', c: '#565260', ink: '#fff', color: 'grey, black', el: 'Air', mean: 'obsession, foreign places, risk, quick wits, the unconventional' },
+  0: { n: 'Uranus', num: '0', c: '#0e8f8a', ink: '#fff', color: 'teal', el: 'Air', mean: 'sudden change, technology, the new and strange' }
 };
 
-/* 12 ราศี (นิรายนะ วันที่อาทิตย์ย้ายราศีโดยประมาณ) */
+/* 12 signs (sidereal, approximate dates of the Sun's entry) */
 DD.SIGNS = [
- { n:'เมษ', el:'ไฟ', lord:3, dates:'14 เม.ย. – 14 พ.ค.', sym:'แกะ', key:'บุกเบิก ตรงไปตรงมา กล้าเริ่ม',
-   self:'คุณเป็นคนที่ลงมือก่อนคนอื่นเสมอ คิดเร็ว ตัดสินใจเร็ว และไม่ชอบรอใคร ความจริงใจทำให้คนรอบข้างไว้ใจ แต่คำพูดที่ตรงเกินไปก็ทำให้คนใกล้ตัวเจ็บได้โดยที่คุณไม่รู้ตัว พลังของคุณมาเป็นระลอก ตอนเริ่มร้อนแรงมาก ช่วงท้ายจึงต้องมีวินัยช่วยพยุง',
-   love:'รักใครแสดงออกชัด ไม่เล่นเกม ชอบเป็นฝ่ายเข้าหา คู่ที่เหมาะคือคนที่ให้พื้นที่และไม่จู้จี้ ระวังทะเลาะเพราะเรื่องเล็กแล้วพูดแรงเกินใจ',
-   work:'เหมาะกับงานที่ต้องบุกเบิก ขาย แข่งขัน กีฬา วิศวกรรม ทหาร ตำรวจ หรือเป็นเจ้าของกิจการเอง งานที่ต้องรอหลายขั้นตอนจะทำให้หมดไฟเร็ว',
-   money:'หาเก่งแต่ใช้ไวเพราะตัดสินใจจากความรู้สึกแรก ตั้งกฎรอ 24 ชั่วโมงก่อนซื้อของชิ้นใหญ่จะช่วยได้มาก', health:'ศีรษะ ไมเกรน ความเครียดสะสม และอุบัติเหตุจากความรีบ', good:'สิงห์ ธนู เมถุน กุมภ์' },
- { n:'พฤษภ', el:'ดิน', lord:6, dates:'15 พ.ค. – 14 มิ.ย.', sym:'วัว', key:'มั่นคง อดทน รักความสบาย',
-   self:'คุณเป็นหลักให้คนอื่นพิงได้ ทำอะไรช้าแต่แน่นอน และเมื่อปักใจแล้วยากที่ใครจะเปลี่ยน มีรสนิยมดี รู้จักคุณค่าของสิ่งของและเวลา จุดที่ต้องระวังคือความดื้อเงียบ ยอมทนสิ่งที่ไม่ดีเพียงเพราะคุ้นเคย',
-   love:'รักช้าแต่รักนาน แสดงความรักด้วยการดูแลเรื่องกินอยู่ ต้องการความแน่นอนมากกว่าคำหวาน ความหึงเงียบเป็นสิ่งที่ควรพูดออกมา',
-   work:'เด่นด้านการเงิน บัญชี อาหาร ความงาม ศิลปะ อสังหาริมทรัพย์ และงานที่ต้องการความละเอียดสม่ำเสมอ',
-   money:'ดวงเก็บเงินดีที่สุดกลุ่มหนึ่งของจักรราศี เหมาะกับทรัพย์สินระยะยาว จุดรั่วคือของกินและของสวยงาม', health:'คอ หลอดเสียง ไทรอยด์ น้ำหนักตัว', good:'กันย์ มังกร กรกฎ มีน' },
- { n:'เมถุน', el:'ลม', lord:4, dates:'15 มิ.ย. – 15 ก.ค.', sym:'คนคู่', key:'ช่างพูด เรียนรู้ไว ปรับตัวเก่ง',
-   self:'สมองคุณไม่เคยหยุด สนใจหลายเรื่องพร้อมกันและเชื่อมโยงเรื่องที่คนอื่นมองไม่เห็น คุยได้กับทุกคน ทุกวัย มีสองด้านในตัวที่บางครั้งขัดกันเอง ด้านหนึ่งอยากมั่นคง อีกด้านอยากเป็นอิสระ ความท้าทายคือทำสิ่งเดียวให้ลึกพอ',
-   love:'ต้องคุยกันรู้เรื่องก่อนจึงจะรัก เบื่อง่ายถ้าความสัมพันธ์ซ้ำเดิม คู่ที่ชวนคิด ชวนหัวเราะจะอยู่กับคุณได้นาน',
-   work:'สื่อสาร เขียน สอน การตลาด นายหน้า ล่าม เทคโนโลยี งานที่ได้เจอคนและเรื่องใหม่ทุกวัน',
-   money:'มีรายได้หลายทาง แต่มักลืมว่าเงินไปไหน ใช้แอปจดรายจ่ายจะเห็นผลชัด', health:'ปอด แขน ไหล่ ระบบประสาท นอนไม่หลับเพราะคิดมาก', good:'ตุลย์ กุมภ์ เมษ สิงห์' },
- { n:'กรกฎ', el:'น้ำ', lord:2, dates:'16 ก.ค. – 16 ส.ค.', sym:'ปู', key:'อ่อนโยน ผูกพัน จำแม่น',
-   self:'คุณรับรู้อารมณ์คนอื่นได้ก่อนที่เขาจะพูด ครอบครัวและคนใกล้ตัวคือศูนย์กลางของชีวิต ภายนอกดูแข็งเพื่อปกป้องข้างในที่อ่อนไหว ความจำดีทั้งเรื่องดีและเรื่องที่เคยเจ็บ จึงต้องฝึกปล่อยบางเรื่องไป',
-   love:'รักแบบดูแล เอาใจใส่ทุกรายละเอียด ต้องการความมั่นใจซ้ำ ๆ ถ้าน้อยใจให้บอก อย่ารอให้อีกฝ่ายเดา',
-   work:'งานบริการ พยาบาล ครู อาหาร โรงแรม บ้านและที่ดิน งานที่ได้ดูแลคน',
-   money:'เก็บเงินเพื่อครอบครัวเก่ง แต่ใจอ่อนให้ยืมบ่อย ควรกำหนดวงเงินช่วยคนไว้ล่วงหน้า', health:'กระเพาะ ระบบย่อย หน้าอก และอาการที่ขึ้นลงตามอารมณ์', good:'พิจิก มีน พฤษภ กันย์' },
- { n:'สิงห์', el:'ไฟ', lord:1, dates:'17 ส.ค. – 16 ก.ย.', sym:'สิงโต', key:'ผู้นำ ใจกว้าง ภาคภูมิ',
-   self:'คุณมีแสงในตัว เข้าไปที่ไหนคนก็รู้สึก ใจกว้าง ปกป้องคนของตัวเอง และทำอะไรต้องให้สมศักดิ์ศรี สิ่งที่เจ็บที่สุดไม่ใช่ความล้มเหลว แต่คือการถูกมองข้าม เมื่อเรียนรู้ที่จะฟังพอ ๆ กับที่พูด คุณจะเป็นผู้นำที่คนเต็มใจเดินตาม',
-   love:'ซื่อสัตย์และทุ่มเท ต้องการคำชมและการให้เกียรติต่อหน้าคนอื่น อย่าให้ศักดิ์ศรีมาขวางคำขอโทษ',
-   work:'บริหาร ราชการ การแสดง สื่อ ครีเอทีฟ งานที่มีชื่อของคุณอยู่บนผลงาน',
-   money:'ใช้เงินเพื่อภาพลักษณ์และเพื่อเลี้ยงคนอื่น รายได้มักมากับตำแหน่ง ควรแยกบัญชีหน้าตากับบัญชีมั่นคง', health:'หัวใจ หลัง ความดัน', good:'เมษ ธนู เมถุน ตุลย์' },
- { n:'กันย์', el:'ดิน', lord:4, dates:'17 ก.ย. – 16 ต.ค.', sym:'หญิงสาว', key:'ละเอียด วิเคราะห์เก่ง พึ่งพาได้',
-   self:'คุณเห็นจุดบกพร่องที่คนอื่นมองผ่าน และอดไม่ได้ที่จะแก้ให้มันดีขึ้น เป็นคนทำงานจริง ถ่อมตัว และเอาใจใส่คนด้วยการช่วยเหลือมากกว่าคำพูด มาตรฐานที่สูงมักย้อนมากดดันตัวเอง จำไว้ว่างานที่เสร็จดีกว่างานที่สมบูรณ์แต่ไม่มีวันเสร็จ',
-   love:'เลือกนานเพราะกลัวผิด แต่เลือกแล้วจริงจัง ลดการวิจารณ์ เพิ่มคำขอบคุณ ความสัมพันธ์จะเบาลงทันที',
-   work:'วิเคราะห์ข้อมูล บัญชี แพทย์ เภสัช บรรณาธิการ ควบคุมคุณภาพ งานระบบ',
-   money:'วางแผนการเงินเก่งและรอบคอบ บางครั้งระวังเกินจนพลาดโอกาส แบ่งส่วนเล็ก ๆ ไว้ทดลองได้', health:'ลำไส้ ระบบย่อย ความวิตกกังวล', good:'พฤษภ มังกร กรกฎ พิจิก' },
- { n:'ตุลย์', el:'ลม', lord:6, dates:'17 ต.ค. – 15 พ.ย.', sym:'คันชั่ง', key:'ประนีประนอม มีรสนิยม รักความยุติธรรม',
-   self:'คุณมองเห็นเหตุผลของทั้งสองฝ่าย จึงเป็นคนกลางที่ดีและเข้ากับคนง่าย ชอบความงาม ความกลมกลืน และบรรยากาศที่ดี จุดอ่อนคือตัดสินใจช้าเพราะกลัวใครเสียใจ จนบางครั้งคนที่เสียใจกลายเป็นตัวคุณเอง',
-   love:'เกิดมาคู่กับความรัก โรแมนติกและให้เกียรติ ระวังยอมทุกเรื่องแล้วเก็บไว้ระเบิดทีเดียว',
-   work:'กฎหมาย เจรจา ออกแบบ แฟชั่น ประชาสัมพันธ์ ที่ปรึกษา งานที่ทำเป็นคู่หรือเป็นหุ้นส่วน',
-   money:'เงินมาจากเครือข่ายและคู่ค้า รายจ่ายหนักที่ของสวยงามและการเข้าสังคม', health:'ไต เอว หลังส่วนล่าง ผิวพรรณ', good:'เมถุน กุมภ์ สิงห์ ธนู' },
- { n:'พิจิก', el:'น้ำ', lord:3, dates:'16 พ.ย. – 15 ธ.ค.', sym:'แมงป่อง', key:'ลึก เด็ดเดี่ยว หยั่งรู้',
-   self:'คุณไม่ทำอะไรครึ่ง ๆ กลาง ๆ ถ้าสนใจก็ขุดจนถึงราก อ่านคนขาดและเก็บความลับเก่ง ล้มแล้วลุกได้ในแบบที่คนอื่นทึ่ง สิ่งที่ต้องดูแลคือความระแวงและการจำแค้น เพราะมันกินพลังของคุณมากกว่าของอีกฝ่าย',
-   love:'รักแรง หวงแรง ต้องการความซื่อสัตย์เต็มร้อย ความไว้ใจสร้างยากแต่ถ้าได้แล้วคุณให้ทั้งหมดใจ',
-   work:'สืบสวน วิจัย แพทย์ จิตวิทยา การเงินเชิงลึก งานกู้วิกฤต',
-   money:'มีดวงเรื่องทรัพย์ของผู้อื่น เช่น มรดก หุ้นส่วน ประกัน การลงทุน ต้องอ่านสัญญาทุกบรรทัด', health:'ระบบสืบพันธุ์ ขับถ่าย ความเครียดที่เก็บไว้', good:'กรกฎ มีน กันย์ มังกร' },
- { n:'ธนู', el:'ไฟ', lord:5, dates:'16 ธ.ค. – 14 ม.ค.', sym:'คนยิงธนู', key:'มองกว้าง รักอิสระ มองโลกแง่ดี',
-   self:'คุณต้องมีเป้าหมายไกล ๆ ให้เล็งเสมอ ชอบเดินทาง เรียนรู้ และตั้งคำถามกับชีวิต ความมองโลกแง่ดีพาคุณผ่านเรื่องยากได้ แต่ก็ทำให้รับปากเกินตัว พูดตรงแบบไม่มีเจตนาร้าย ควรดูจังหวะสักนิดก่อนพูด',
-   love:'ต้องการเพื่อนร่วมทางมากกว่าคนคุม รักได้ลึกเมื่อยังรู้สึกเป็นตัวเอง',
-   work:'อาจารย์ ท่องเที่ยว ต่างประเทศ สำนักพิมพ์ กฎหมาย ศาสนา งานที่ขยายขอบเขต',
-   money:'โชคเข้ามาบ่อยและออกไปง่าย การออมอัตโนมัติเหมาะกับคุณที่สุด', health:'สะโพก ต้นขา ตับ การกินดื่มเกินพอดี', good:'เมษ สิงห์ ตุลย์ กุมภ์' },
- { n:'มังกร', el:'ดิน', lord:7, dates:'15 ม.ค. – 12 ก.พ.', sym:'มังกร', key:'มีวินัย รับผิดชอบ อดทนไปถึงยอด',
-   self:'คุณโตเกินวัยมาตั้งแต่เด็กและยิ่งอายุมากยิ่งดูดีขึ้น วางแผนยาวและยอมเหนื่อยก่อนสบายทีหลัง คนมักคิดว่าคุณเย็นชา ทั้งที่จริงแค่ระวังตัว ให้เวลากับความสุขเล็ก ๆ บ้าง เพราะยอดเขาไม่หนีไปไหน',
-   love:'แสดงความรักผ่านความรับผิดชอบ พูดน้อย ทำมาก ลองพูดสิ่งที่รู้สึกออกมาบ้าง คู่ของคุณรอฟังอยู่',
-   work:'บริหาร ราชการ ก่อสร้าง อสังหาริมทรัพย์ การเงิน งานโครงสร้างระยะยาว',
-   money:'สร้างฐานะด้วยตัวเอง มาช้าแต่มั่นคง เหมาะกับที่ดินและการลงทุนยาว', health:'เข่า กระดูก ข้อ ผิวแห้ง', good:'พฤษภ กันย์ พิจิก มีน' },
- { n:'กุมภ์', el:'ลม', lord:8, dates:'13 ก.พ. – 13 มี.ค.', sym:'คนแบกหม้อน้ำ', key:'คิดนอกกรอบ รักเพื่อน เป็นตัวเอง',
-   self:'คุณมองเห็นอนาคตก่อนคนอื่นหลายก้าว จึงมักถูกมองว่าแปลก ให้ค่ากับมิตรภาพและความเท่าเทียม ช่วยคนได้ทั้งโลกแต่บางครั้งลืมคนข้างตัว ความคิดที่ดีของคุณจะเกิดผลเมื่อยอมทำตามขั้นตอนที่น่าเบื่อบ้าง',
-   love:'เริ่มจากเพื่อนเสมอ ต้องการพื้นที่ส่วนตัว อย่าถอยห่างเงียบ ๆ เวลาอึดอัด',
-   work:'เทคโนโลยี วิทยาศาสตร์ งานสังคม นวัตกรรม สื่อออนไลน์ งานอิสระ',
-   money:'รายได้ขึ้นลงไม่สม่ำเสมอ มีลาภจากของใหม่และคนต่างถิ่น ควรมีเงินสำรองหกเดือน', health:'ข้อเท้า การไหลเวียนเลือด การพักผ่อนไม่เป็นเวลา', good:'เมถุน ตุลย์ เมษ ธนู' },
- { n:'มีน', el:'น้ำ', lord:5, dates:'14 มี.ค. – 13 เม.ย.', sym:'ปลาคู่', key:'เมตตา จินตนาการสูง มีสัมผัสพิเศษ',
-   self:'คุณซึมซับความรู้สึกของสิ่งรอบตัวเหมือนฟองน้ำ มีจินตนาการและความเมตตาที่ทำให้คนอยากเปิดใจ เส้นแบ่งระหว่างความรู้สึกของคุณกับของคนอื่นบางมาก จึงต้องมีเวลาอยู่คนเดียวเพื่อล้างใจ และฝึกพูดคำว่าไม่',
-   love:'รักแบบอุดมคติและเสียสละ ระวังหลงรักสิ่งที่อยากให้เขาเป็น แทนที่จะเป็นตัวเขาจริง ๆ',
-   work:'ศิลปะ ดนตรี ภาพยนตร์ การเยียวยา ศาสนา งานการกุศล งานทะเลหรือของเหลว',
-   money:'เงินไหลเข้าออกตามความใจดี หาคนที่ไว้ใจช่วยดูตัวเลขจะดีขึ้นมาก', health:'เท้า ระบบน้ำเหลือง ภูมิแพ้ การนอน', good:'กรกฎ พิจิก พฤษภ มังกร' }
+ { n:'Aries', el:'Fire', lord:3, dates:'14 Apr – 14 May', sym:'Ram', key:'Pioneering, direct, first to start',
+   self:'You act before anyone else does. You think fast, decide fast and hate waiting. People trust your honesty, but blunt words can hurt those close to you without your noticing. Your energy comes in waves: blazing at the start, so you need discipline to carry you to the end.',
+   love:'You show love openly and play no games. You like to make the first move. The right partner gives you room and does not nag. Watch for small arguments where you say more than you mean.',
+   work:'Good at pioneering work, sales, competition, sport, engineering, the military, the police, or running your own business. Jobs with long approval chains burn you out fast.',
+   money:'You earn well but spend quickly because you go with your first feeling. A 24-hour wait before any big purchase helps a lot.', health:'Head, migraines, built-up stress, and accidents caused by rushing', good:'Leo, Sagittarius, Gemini, Aquarius' },
+ { n:'Taurus', el:'Earth', lord:6, dates:'15 May – 14 Jun', sym:'Bull', key:'Steady, patient, fond of comfort',
+   self:'Others can lean on you. You move slowly but surely, and once your mind is made up few can change it. You have good taste and know what things and time are worth. Watch your quiet stubbornness: you may put up with something bad just because it is familiar.',
+   love:'You fall slowly and stay long. You show love through food and daily care. You want certainty more than sweet words. Say it out loud when you feel jealous.',
+   work:'Strong in finance, accounting, food, beauty, art, property, and work that needs steady attention to detail',
+   money:'One of the best savers in the zodiac, suited to long-term assets. Your leaks are good food and beautiful things.', health:'Neck, throat, thyroid, weight', good:'Virgo, Capricorn, Cancer, Pisces' },
+ { n:'Gemini', el:'Air', lord:4, dates:'15 Jun – 15 Jul', sym:'Twins', key:'Talkative, quick to learn, adaptable',
+   self:'Your mind never stops. You follow many interests at once and link things others miss. You can talk to anyone of any age. Two sides of you sometimes pull apart, one wanting stability and the other freedom. Your challenge is to go deep enough into one thing.',
+   love:'You need good conversation before love. Routine bores you. A partner who makes you think and laugh will last.',
+   work:'Communication, writing, teaching, marketing, brokerage, interpreting, technology, or any job with new people and topics every day',
+   money:'You have several incomes but often forget where the money went. A spending app will show clear results.', health:'Lungs, arms, shoulders, nervous system, sleeplessness from overthinking', good:'Libra, Aquarius, Aries, Leo' },
+ { n:'Cancer', el:'Water', lord:2, dates:'16 Jul – 16 Aug', sym:'Crab', key:'Gentle, attached, long memory',
+   self:'You sense what others feel before they say it. Family and close friends are the centre of your life. A hard shell protects a soft inside. You remember both the good and the hurtful, so practise letting some things go.',
+   love:'You love by taking care of every detail and need reassurance more than once. If you feel hurt, say so rather than wait for them to guess.',
+   work:'Service, nursing, teaching, food, hotels, homes and land, and any work caring for people',
+   money:'Good at saving for family, but too soft about lending. Set a limit for helping others in advance.', health:'Stomach, digestion, chest, and symptoms that rise and fall with your mood', good:'Scorpio, Pisces, Taurus, Virgo' },
+ { n:'Leo', el:'Fire', lord:1, dates:'17 Aug – 16 Sep', sym:'Lion', key:'Leader, generous, proud',
+   self:'You carry your own light and people notice when you walk in. You are generous, protect your own, and like to do things with dignity. What hurts most is being overlooked, not failing. When you listen as much as you speak, people follow you gladly.',
+   love:'Loyal and devoted. You need praise and respect in front of others. Do not let pride block an apology.',
+   work:'Management, public service, performing, media, creative work, and anything with your name on it',
+   money:'You spend on image and on treating others. Income often comes with position. Keep separate accounts for show and for security.', health:'Heart, back, blood pressure', good:'Aries, Sagittarius, Gemini, Libra' },
+ { n:'Virgo', el:'Earth', lord:4, dates:'17 Sep – 16 Oct', sym:'Maiden', key:'Precise, analytical, dependable',
+   self:'You see flaws others skip and cannot help fixing them. You work hard, stay modest, and care by helping more than by talking. High standards often turn into pressure on yourself. Finished beats perfect and never done.',
+   love:'You choose slowly for fear of a mistake, then commit fully. Fewer criticisms and more thanks will lighten a relationship at once.',
+   work:'Data analysis, accounting, medicine, pharmacy, editing, quality control, systems work',
+   money:'A careful financial planner. Sometimes too careful to take a chance, so set aside a small amount to experiment with.', health:'Intestines, digestion, anxiety', good:'Taurus, Capricorn, Cancer, Scorpio' },
+ { n:'Libra', el:'Air', lord:6, dates:'17 Oct – 15 Nov', sym:'Scales', key:'Diplomatic, tasteful, fair-minded',
+   self:'You see both sides, which makes you a good go-between and easy to like. You love beauty, harmony and a good atmosphere. You decide slowly for fear of upsetting someone, and sometimes the one who ends up hurt is you.',
+   love:'Made for love: romantic and respectful. Watch out for giving in on everything and then exploding all at once.',
+   work:'Law, negotiation, design, fashion, public relations, consulting, and work done in pairs or partnerships',
+   money:'Money comes through networks and business partners. Your big costs are beautiful things and socialising.', health:'Kidneys, waist, lower back, skin', good:'Gemini, Aquarius, Leo, Sagittarius' },
+ { n:'Scorpio', el:'Water', lord:3, dates:'16 Nov – 15 Dec', sym:'Scorpion', key:'Deep, resolute, perceptive',
+   self:'You do nothing by halves. When something interests you, you dig to the root. You read people well and keep secrets. You get back up in ways that amaze others. Look after your suspicion and grudges, since they drain you more than the other person.',
+   love:'You love hard and guard hard. You need complete honesty. Trust is difficult to earn, but once earned you give everything.',
+   work:'Investigation, research, medicine, psychology, advanced finance, crisis recovery',
+   money:'You have luck with other people\'s money: inheritance, partnership, insurance, investment. Read every line of a contract.', health:'Reproductive and excretory systems, stress kept inside', good:'Cancer, Pisces, Virgo, Capricorn' },
+ { n:'Sagittarius', el:'Fire', lord:5, dates:'16 Dec – 14 Jan', sym:'Archer', key:'Broad-minded, freedom-loving, optimistic',
+   self:'You always need a distant target. You love travel, learning, and asking what life is for. Optimism gets you through hard times but also makes you promise too much. You speak bluntly with no harm meant, so check the moment before you speak.',
+   love:'You want a travelling companion, not a supervisor. You love deeply as long as you still feel like yourself.',
+   work:'Lecturing, tourism, foreign work, publishing, law, religion, and work that widens horizons',
+   money:'Luck comes often and leaves easily. Automatic saving suits you best.', health:'Hips, thighs, liver, overeating and drinking', good:'Aries, Leo, Libra, Aquarius' },
+ { n:'Capricorn', el:'Earth', lord:7, dates:'15 Jan – 12 Feb', sym:'Capricorn', key:'Disciplined, responsible, patient to the summit',
+   self:'You were older than your age as a child and look better every year. You plan long and accept hard work now for ease later. People think you are cold when you are only careful. Make time for small pleasures, because the summit is not going anywhere.',
+   love:'You show love through responsibility: few words, much action. Try saying what you feel. Your partner is waiting to hear it.',
+   work:'Management, public service, construction, property, finance, long-term structural work',
+   money:'You build wealth yourself. It comes late but stays. Land and long investments suit you.', health:'Knees, bones, joints, dry skin', good:'Taurus, Virgo, Scorpio, Pisces' },
+ { n:'Aquarius', el:'Air', lord:8, dates:'13 Feb – 13 Mar', sym:'Water bearer', key:'Original, loyal to friends, always yourself',
+   self:'You see several steps into the future, so people often find you odd. You value friendship and equality. You can help the whole world and forget the person next to you. Your good ideas pay off when you accept a few boring steps.',
+   love:'It always starts with friendship. You need private space. Do not pull away in silence when you feel crowded.',
+   work:'Technology, science, social work, innovation, online media, freelancing',
+   money:'Income goes up and down. Luck comes from new things and people from elsewhere. Keep six months of savings.', health:'Ankles, circulation, irregular rest', good:'Gemini, Libra, Aries, Sagittarius' },
+ { n:'Pisces', el:'Water', lord:5, dates:'14 Mar – 13 Apr', sym:'Two fish', key:'Kind, imaginative, intuitive',
+   self:'You soak up the feelings around you like a sponge. Your imagination and kindness make people open up. The line between your feelings and others\' is thin, so you need time alone to clear your heart, and practice at saying no.',
+   love:'You love in an idealistic, self-giving way. Beware of falling for who you want them to be instead of who they are.',
+   work:'Art, music, film, healing, religion, charity, and work with the sea or liquids',
+   money:'Money flows in and out with your kindness. Ask someone you trust to watch the numbers.', health:'Feet, lymphatic system, allergies, sleep', good:'Cancer, Scorpio, Taurus, Capricorn' }
 ];
 
-/* 12 ภพ */
+/* 12 houses */
 DD.HOUSES = [
- { n:'ตนุ', about:'ตัวตน รูปร่าง บุคลิก' }, { n:'กดุมภะ', about:'การเงิน รายได้ ทรัพย์สิน' }, { n:'สหัชชะ', about:'พี่น้อง เพื่อนฝูง การสื่อสาร' },
- { n:'พันธุ', about:'บ้าน ครอบครัว ที่ดิน รถ' }, { n:'ปุตตะ', about:'บุตร บริวาร ความรัก ความคิดสร้างสรรค์' }, { n:'อริ', about:'อุปสรรค หนี้สิน สุขภาพ คู่แข่ง' },
- { n:'ปัตนิ', about:'คู่ครอง หุ้นส่วน คู่สัญญา' }, { n:'มรณะ', about:'การเปลี่ยนแปลง มรดก เรื่องลับ' }, { n:'ศุภะ', about:'โชควาสนา ผู้ใหญ่ การศึกษา ต่างแดน' },
- { n:'กัมมะ', about:'อาชีพ ตำแหน่ง ชื่อเสียง' }, { n:'ลาภะ', about:'ลาภผล รายได้ก้อน มิตรที่ให้คุณ' }, { n:'วินาศ', about:'รายจ่าย การพลัดพราก การปล่อยวาง' }
+ { n:'Self', th:'Tanu', about:'self, body, personality' }, { n:'Money', th:'Kadumpha', about:'money, income, assets' }, { n:'Siblings', th:'Sahatcha', about:'siblings, friends, communication' },
+ { n:'Home', th:'Phanthu', about:'home, family, land, vehicles' }, { n:'Children', th:'Putta', about:'children, helpers, romance, creativity' }, { n:'Rivals', th:'Ari', about:'obstacles, debt, health, rivals' },
+ { n:'Partner', th:'Patni', about:'spouse, partners, contracts' }, { n:'Change', th:'Morana', about:'change, inheritance, secrets' }, { n:'Fortune', th:'Supha', about:'fortune, elders, education, foreign lands' },
+ { n:'Career', th:'Kamma', about:'career, position, reputation' }, { n:'Gains', th:'Lapha', about:'gains, lump sums, helpful friends' }, { n:'Loss', th:'Winat', about:'expenses, separation, letting go' }
 ];
 
-/* ดาวสถิตในภพ: PH[ดาว][ภพ] */
+/* planet in house: PH[planet][house] */
 DD.PH = {
- 1:['บุคลิกสง่า มีความเป็นผู้นำชัดตั้งแต่เด็ก คนเกรงใจ แต่ต้องระวังความถือตัว','รายได้มากับตำแหน่งและชื่อเสียง ใช้เงินเพื่อหน้าตา เก็บได้เมื่อมีเป้าหมายใหญ่','เป็นหัวหน้าในหมู่พี่น้องเพื่อนฝูง พูดมีน้ำหนัก กล้าตัดสินใจแทนคนอื่น','ผูกพันกับพ่อหรือผู้ใหญ่ในบ้าน ชอบเป็นเสาหลัก บ้านคือเรื่องของศักดิ์ศรี','มีความคิดสร้างสรรค์โดดเด่น รักใครรักจริงจัง ลูกหรือลูกศิษย์นำชื่อเสียงมาให้','ชนะคู่แข่งด้วยความอดทน เด่นในงานบริการหรือราชการ ระวังทำงานหนักจนล้มป่วย','ได้คู่ที่มีบทบาท มีหน้าที่การงานดี ต้องผลัดกันนำจึงจะราบรื่น','ชีวิตมีจุดเปลี่ยนใหญ่ที่ทำให้แกร่งขึ้น เกี่ยวข้องกับมรดกหรือเงินของผู้อื่น','ผู้ใหญ่สนับสนุน มีวาสนาเรื่องการศึกษาและการเดินทางไกล ยึดมั่นในหลักการ','ตำแหน่งที่เด่นที่สุดของอาทิตย์ มีเกณฑ์เป็นหัวหน้า ได้รับการยอมรับในอาชีพ','มีเพื่อนเป็นผู้ใหญ่หรือคนมีอำนาจ ได้ลาภจากการนำทีมและโครงการใหญ่','ทำงานเบื้องหลังได้ดี เหมาะกับต่างประเทศ ต้องหาเวลาเติมความมั่นใจให้ตัวเอง'],
- 2:['อ่อนโยน มีเสน่ห์ เข้าถึงง่าย อารมณ์ขึ้นลงตามสิ่งแวดล้อม','เงินเข้าออกเป็นรอบ มีลาภจากงานบริการหรือลูกค้าผู้หญิง','พูดจานุ่มนวล ผูกพันกับพี่น้อง ชอบเดินทางใกล้ ๆ บ่อย','ตำแหน่งดีของจันทร์ รักบ้าน รักแม่ มีเกณฑ์ได้บ้านที่อยู่แล้วสุขใจ','เจ้าบทเจ้ากลอน รักเด็ก ความรักหวานแต่ต้องการการเอาใจ','เก็บเรื่องคนอื่นมาคิดจนเครียด ระวังกระเพาะ ทำงานดูแลคนได้ดีมาก','ได้คู่ที่เอาใจใส่ อารมณ์ของคู่มีผลกับคุณมาก ต้องคุยกันบ่อย','มีสัมผัสที่หก ไวต่อเรื่องลี้ลับ ผ่านความเปลี่ยนแปลงทางใจแล้วเข้าใจชีวิต','ใจบุญ ชอบเรียนรู้เรื่องศาสนาและวัฒนธรรม มีเกณฑ์อยู่ไกลบ้าน','งานเกี่ยวกับประชาชน เปลี่ยนงานบ่อยช่วงต้นแต่มีคนรักมาก','เพื่อนมาก มีลาภจากเพื่อนผู้หญิงและเครือข่ายสังคม','ต้องการความสงบ นอนหลับยากเมื่อกังวล มีใจเสียสละสูง'],
- 3:['กล้า ตรง ร่างกายแข็งแรง ใจร้อน มีแผลเป็นเป็นเครื่องหมายของความซน','หาเงินด้วยแรงและความเร็ว ใช้เงินไว ระวังการลงทุนตามอารมณ์','พูดตรงจนเป็นเอกลักษณ์ กล้าเสี่ยง มีเรื่องแข่งขันกับพี่น้อง','บ้านคึกคัก มีการซ่อมหรือย้ายบ่อย ต้องระวังทะเลาะกันในบ้าน','รักแรงเจอแรง ชอบกีฬา เลี้ยงลูกแบบให้สู้','ตำแหน่งดี ปราบคู่แข่งและอุปสรรคได้ เหมาะกับงานแพทย์ ทหาร กีฬา','คู่ใจร้อนหรือขยันมาก ความสัมพันธ์มีไฟ ต้องตั้งกติกาเวลาทะเลาะ','ต้องระวังอุบัติเหตุและของมีคม มีพลังฟื้นตัวจากวิกฤตสูง','กล้าไปที่ที่ไม่มีใครไป ความเชื่อแรงกล้า บางครั้งขัดกับผู้ใหญ่','ทะเยอทะยาน ทำงานหนักจนเติบโตเร็ว เหมาะกับงานช่าง วิศวะ ผู้ประกอบการ','ได้ลาภจากการลงแรงและการแข่งขัน เพื่อนเป็นนักสู้','ใช้พลังไปกับเรื่องที่ไม่จำเป็น ต้องเลือกสนามรบ ระวังโกรธเงียบ'],
- 4:['ฉลาด พูดเก่ง ดูอ่อนกว่าวัย เรียนรู้ได้ตลอดชีวิต','เงินมาจากการพูด การเขียน การค้า มีรายได้หลายช่องทาง','ตำแหน่งดีของพุธ เหมาะกับงานสื่อ การขาย การสอน','บ้านเต็มไปด้วยหนังสือหรือบทสนทนา อาจทำงานที่บ้าน','คิดสร้างสรรค์ มีอารมณ์ขัน หลงรักคนที่คุยสนุก','แก้ปัญหาเก่ง แต่คิดมากจนระบบประสาทล้า เหมาะกับงานวิเคราะห์','ได้คู่ที่ฉลาดหรืออายุน้อยกว่า การคุยกันคือหัวใจของชีวิตคู่','ชอบค้นคว้าเรื่องลึก เหมาะกับงานวิจัย ตรวจสอบ ภาษี ประกัน','เรียนสูง เก่งภาษา มีเกณฑ์ทำงานหรือเรียนต่างประเทศ','อาชีพใช้สมองและการสื่อสาร ทำหลายหน้าที่ในเวลาเดียวกัน','เครือข่ายกว้าง ได้ลาภจากข้อมูลและไอเดีย','ความคิดลึกซึ้งแต่ไม่ค่อยเล่าให้ใครฟัง ควรเขียนบันทึก ระวังเอกสารตกหล่น'],
- 5:['ใจกว้าง มีคุณธรรม คนเชื่อถือ มีสิ่งดีคุ้มครอง รูปร่างมีเกณฑ์สมบูรณ์','การเงินดี มีผู้ใหญ่ช่วย เงินโตจากความรู้','ให้คำปรึกษาเก่ง เพื่อนดี พี่น้องช่วยเหลือกัน','ครอบครัวอบอุ่น มีเกณฑ์ได้บ้านและที่ดิน ปลายชีวิตสุขสบาย','ลูกหรือลูกศิษย์ดี มีปัญญาสร้างสรรค์ ความรักมีคุณภาพ','มีคนช่วยเสมอเวลาเดือดร้อน ระวังโรคจากการกินและการรับปากเกินตัว','ได้คู่ดี มีการศึกษา หรือเป็นที่ปรึกษาให้กันได้','มีเกณฑ์ได้มรดกหรือผลประโยชน์จากหุ้นส่วน ผ่านวิกฤตด้วยสติ','ตำแหน่งเยี่ยมที่สุดของพฤหัส วาสนาดี ผู้ใหญ่อุ้มชู การศึกษาและศรัทธาเด่น','ก้าวหน้าในงานที่ใช้ความรู้และคุณธรรม มีชื่อเสียงดี','ลาภผลสม่ำเสมอ มิตรแท้มาก ความหวังมักสำเร็จ','ใจบุญ ได้รับการช่วยเหลือแบบไม่คาดคิด เหมาะกับงานการกุศลหรือต่างแดน'],
- 6:['มีเสน่ห์ แต่งตัวเป็น คนเอ็นดู รักความสบาย','เงินดี หาเงินจากความงาม ศิลปะ บันเทิง ใช้เงินกับของสวย','พูดหวาน มีเสน่ห์ทางการสื่อสาร เพื่อนต่างเพศมาก','บ้านสวย อยู่สบาย มีเกณฑ์ได้รถหรือของตกแต่งดี ๆ','ความรักเด่นมาก โรแมนติก มีฝีมือศิลปะ','ความรักมีเงื่อนไขให้ต้องปรับตัว ระวังของหวานและค่าใช้จ่ายเรื่องความสุข','ตำแหน่งดีของศุกร์ ได้คู่ที่รักและส่งเสริมกัน หุ้นส่วนให้คุณ','มีลาภจากคู่ครองหรือมรดก ความรักลึกและมีเรื่องลับ','พบรักจากการเดินทางหรือที่เรียน ชีวิตมีรสนิยม','อาชีพเกี่ยวกับความงาม บันเทิง การเงิน การบริการ มีคนเมตตาในที่ทำงาน','ลาภมาจากเพื่อนและงานสังคม ความปรารถนาเรื่องรักมีทางสำเร็จ','รักเงียบ ๆ เสียสละเพื่อคนรัก จ่ายเงินไปกับความสุขส่วนตัว'],
- 7:['จริงจัง โตเกินวัย เหนื่อยช่วงต้นแล้วมั่นคงช่วงปลาย','หาเงินด้วยความอดทน มาช้าแต่เก็บอยู่ เหมาะกับทรัพย์สินระยะยาว','พูดน้อยแต่หนักแน่น อาจห่างกับพี่น้อง ฝึกฝนแล้วเก่งจริง','มีภาระทางบ้าน ต้องดูแลผู้ใหญ่ ได้บ้านหรือที่ดินด้วยน้ำพักน้ำแรง','จริงจังกับความรัก มีลูกช้าหรือมีน้อย สร้างงานที่อยู่ได้นาน','ตำแหน่งดี อดทนจนชนะอุปสรรค ระวังโรคเรื้อรังเรื่องกระดูกและข้อ','แต่งงานช้าหรือได้คู่อายุมากกว่า ความสัมพันธ์มั่นคงเมื่อผ่านบททดสอบ','อายุยืน ต้องรับผิดชอบเรื่องหนี้หรือทรัพย์ของคนอื่น','ศรัทธาที่สร้างจากประสบการณ์จริง เรียนรู้จากครูที่เข้มงวด','ไต่เต้าจนสูง ได้ตำแหน่งจากผลงาน ใช้เวลานานแต่ไม่ร่วงง่าย','ลาภมาช้าแต่ก้อนใหญ่ มีเพื่อนไม่มากแต่แท้','ต้องการเวลาอยู่คนเดียว เรียนรู้การปล่อยวาง ระวังแบกเรื่องคนอื่น'],
- 8:['บุคลิกน่าค้นหา ไม่เหมือนใคร กล้าลองสิ่งใหม่','เงินมาแบบไม่คาดคิดและไปแบบไม่ทันตั้งตัว ระวังการเสี่ยง','ไหวพริบดี กล้าพูดสิ่งที่คนอื่นไม่กล้า เหมาะกับสื่อออนไลน์','ย้ายที่อยู่หรืออยู่ต่างถิ่น บ้านมีเรื่องให้ปรับบ่อย','รักคนต่างวัยหรือต่างพื้นเพ ความคิดแปลกใหม่','ตำแหน่งดี เอาชนะคู่แข่งด้วยไหวพริบ เด่นในงานแก้ปัญหา','คู่มาจากต่างถิ่นหรือต่างวัฒนธรรม ต้องชัดเจนเรื่องความซื่อสัตย์','สนใจเรื่องลี้ลับ มีลาภลอย แต่ต้องระวังเรื่องเสพติดและความเสี่ยง','มีดวงต่างประเทศ ความเชื่อไม่ตามขนบ','โตเร็วในสายงานใหม่ เทคโนโลยี หรือองค์กรข้ามชาติ','ตำแหน่งดีมาก ลาภจากคนต่างถิ่นและของแปลกใหม่','เดินทางไกล มีโลกส่วนตัวสูง ระวังหลงเชื่อคนง่าย'],
- 0:['มีเอกลักษณ์ รักอิสระ เปลี่ยนตัวเองได้หลายครั้งในชีวิต','รายได้ไม่สม่ำเสมอ เหมาะกับอาชีพอิสระและเทคโนโลยี','ความคิดล้ำ พูดเรื่องที่คนอื่นยังไม่ทัน','ชีวิตในบ้านเปลี่ยนแปลงบ่อย ต้องการพื้นที่ของตัวเอง','ความรักเกิดเร็วแบบไม่คาดฝัน ความคิดสร้างสรรค์สูง','รูปแบบการทำงานไม่เหมือนใคร ควรดูแลการพักผ่อน','ความสัมพันธ์ต้องมีอิสระ อาจพบคู่แบบกะทันหัน','การเปลี่ยนแปลงใหญ่มาแบบไม่บอกล่วงหน้าและมักพาไปทางที่ดีกว่า','เรียนรู้ด้วยตัวเอง เดินทางแบบไม่วางแผน','อาชีพใหม่ เปลี่ยนสายงานได้สำเร็จ','เพื่อนหลากหลาย ลาภจากนวัตกรรม','สัญชาตญาณแรง มีความคิดวาบขึ้นมาตอนอยู่เงียบ ๆ']
+ 1:['A dignified presence and clear leadership since childhood. People respect you, but watch your pride.','Income comes with position and reputation. You spend on appearances and save only when you have a big goal.','The leader among siblings and friends. Your words carry weight and you decide on others\' behalf.','Close to your father or an elder at home. You like being the pillar, and home is a matter of honour.','Outstanding creativity. When you love, you mean it. A child or student brings you honour.','You beat rivals by lasting longer. Strong in service or government. Beware of working until you fall ill.','A partner with status and a good job. It runs smoothly when you take turns leading.','Life has a major turning point that makes you stronger, linked to inheritance or other people\'s money.','Elders support you. Good fortune in education and long journeys. You hold to your principles.','The Sun\'s strongest place. You are likely to lead and be recognised in your career.','Friends who are senior or powerful. Gains come from leading teams and large projects.','Good behind the scenes and suited to foreign places. Make time to rebuild your confidence.'],
+ 2:['Gentle, charming, easy to approach. Your mood follows your surroundings.','Money comes and goes in cycles. Gains from service work or female customers.','Soft-spoken, close to siblings, often on short trips','A good place for the Moon. You love home and mother, and are likely to have a house you are happy in.','Poetic and fond of children. Love is sweet but wants attention.','You carry other people\'s problems until it hurts. Mind your stomach. Very good at caring work.','An attentive partner whose moods affect you a great deal. Talk often.','A sixth sense and a feel for mysteries. Emotional upheaval teaches you about life.','Charitable, interested in religion and culture, likely to live far from home','Work with the public. You change jobs often early on, but many people like you.','Many friends. Gains come through women friends and social networks.','You need calm and sleep badly when worried. Very self-giving.'],
+ 3:['Brave, direct, physically strong, impatient. Scars from a mischievous childhood.','You earn through effort and speed and spend fast. Beware of emotional investing.','Famously blunt, willing to take risks, competitive with siblings','A lively home with frequent repairs or moves. Watch for quarrels.','You love hard and meet strong lovers. Fond of sport. You raise children to fight for themselves.','A good place. You defeat rivals and obstacles. Suited to medicine, the military, sport.','An impatient or very hardworking partner. There is fire in the relationship, so set rules for arguments.','Take care with accidents and sharp objects. You recover from crises very well.','You go where no one goes. Strong beliefs that sometimes clash with elders.','Ambitious and hardworking, so you rise fast. Suited to technical trades, engineering, entrepreneurship.','Gains from effort and competition. Your friends are fighters.','You spend energy on things that do not matter. Pick your battles and watch silent anger.'],
+ 4:['Clever, articulate, younger-looking than your age, a lifelong learner','Money comes from speaking, writing and trading. Several income streams.','A good place for Mercury. Suited to media, sales, teaching.','A home full of books or conversation. You may work from home.','Creative and funny. You fall for people who are fun to talk to.','A good problem solver, but overthinking tires your nerves. Suited to analysis.','A clever or younger partner. Conversation is the heart of your marriage.','You like deep research. Suited to investigation, audit, tax, insurance.','Highly educated, good at languages, likely to work or study abroad','A career using mind and communication. You do several jobs at once.','A wide network. Gains from information and ideas.','Deep thoughts you rarely share. Keep a journal. Beware of misplaced documents.'],
+ 5:['Generous, moral, trusted and protected. You tend to be well built.','Good finances with help from elders. Knowledge grows your money.','A good adviser with good friends. Siblings help each other.','A warm family. You are likely to own a house and land, with a comfortable later life.','Good children or students. Creative intelligence. Love of quality.','Someone always helps when you are in trouble. Beware of illness from eating and of promising too much.','A good, educated partner, or one you can turn to for advice','Likely to inherit or benefit from a partner. You get through crises with a clear head.','Jupiter\'s very best place. Good fortune, supportive elders, strong education and faith.','Progress in work that uses knowledge and integrity. A good reputation.','Steady gains, many true friends. Your hopes usually come true.','Charitable. Help arrives unexpectedly. Suited to charity or foreign places.'],
+ 6:['Charming, well dressed, well liked, fond of comfort','Good money from beauty, art or entertainment. You spend on beautiful things.','Sweet-spoken and a charming communicator. Many friends of the opposite sex.','A beautiful, comfortable home. Likely to get a car or fine furnishings.','Love stands out. Romantic, with artistic skill.','Love comes with conditions to adjust to. Watch sweets and spending on pleasure.','A good place for Venus. A partner who loves and supports you. Partnerships pay.','Gains through a spouse or inheritance. Love runs deep and holds secrets.','You find love while travelling or studying. A life of good taste.','A career in beauty, entertainment, finance or service. People are kind to you at work.','Gains from friends and social life. Wishes in love can come true.','You love quietly and sacrifice for it. Money goes on private pleasures.'],
+ 7:['Serious, older than your years. Tiring early, secure later.','You earn through patience. It comes late but stays. Suited to long-term assets.','Few words, each with weight. Perhaps distant from siblings. Practice makes you truly skilled.','Duties at home and elders to care for. You earn your house or land yourself.','Serious about love. Children come late or are few. You make work that lasts.','A good place. You outlast every obstacle. Watch for chronic bone and joint trouble.','You marry late or marry someone older. The bond is solid once it passes its tests.','A long life. You take responsibility for others\' debts or property.','Faith built on real experience. You learn from strict teachers.','You climb high on results. It takes time but you do not fall easily.','Gains come late but large. Few friends, all true.','You need time alone. Learn to let go and stop carrying others\' problems.'],
+ 8:['An intriguing personality like no one else, ready to try new things','Money comes unexpectedly and leaves before you notice. Beware of gambling.','Quick-witted. You say what others dare not. Suited to online media.','You move house or live elsewhere. Home needs frequent adjusting.','You love someone of a different age or background. Unusual ideas.','A good place. You outwit rivals and shine at solving problems.','A partner from another place or culture. Be clear about faithfulness.','Interested in mysteries, with windfalls. Beware of addiction and risk.','Luck abroad. Unconventional beliefs.','You grow fast in new fields, technology or international companies.','A very good place. Gains from people of other places and from novelties.','Long journeys and a strong private world. Beware of trusting too easily.'],
+ 0:['Unique and free. You reinvent yourself several times in life.','Irregular income. Suited to freelancing and technology.','Ideas ahead of their time. You talk about things others have not caught up with.','Home life changes often. You need your own space.','Love strikes fast and without warning. Highly creative.','A working style like no one else\'s. Look after your rest.','A relationship needs freedom. You may meet your partner suddenly.','Big changes come unannounced and usually lead somewhere better.','Self-taught. You travel without a plan.','New professions. You change fields successfully.','Diverse friends. Gains from innovation.','Strong instincts. Ideas flash when you sit in silence.']
 };
 
-/* ฤกษ์บน 9 กลุ่ม */
+/* nine auspice groups */
 DD.RERK = [
- { n:'ทลิทโทฤกษ์', g:'ผู้ขอ', t:'เหมาะกับการขอความช่วยเหลือ สมัครงาน กู้ยืม สู่ขอ เจรจาหนี้', s:1 },
- { n:'มหัทธโนฤกษ์', g:'คหบดี', t:'เด่นเรื่องทรัพย์ เปิดร้าน ลงทุน แต่งงาน ขึ้นบ้านใหม่', s:3 },
- { n:'โจโรฤกษ์', g:'โจร', t:'เหมาะกับการแข่งขันช่วงชิงเท่านั้น ควรเลี่ยงงานมงคลและสัญญา', s:-2 },
- { n:'ภูมิปาโลฤกษ์', g:'ผู้รักษาแผ่นดิน', t:'มั่นคงยาวนาน ปลูกบ้าน ซื้อที่ดิน ออกรถ เซ็นสัญญา แต่งงาน', s:3 },
- { n:'เทศาตรีฤกษ์', g:'นักท่องเที่ยว', t:'คึกคัก เดินทาง เปิดร้านอาหาร งานบันเทิง งานที่มีคนมาก', s:1 },
- { n:'เทวีฤกษ์', g:'นางงาม', t:'เสน่ห์และความรัก หมั้น แต่งงาน เปิดร้านความงาม ทำผม', s:3 },
- { n:'เพชฌฆาตฤกษ์', g:'ผู้ประหาร', t:'เหมาะกับการตัดขาด เลิกนิสัยเดิม ฟ้องร้อง ควรเลี่ยงงานมงคล', s:-3 },
- { n:'ราชาฤกษ์', g:'พระราชา', t:'เกียรติยศ เข้าหาผู้ใหญ่ รับตำแหน่ง งานมงคลทุกชนิด', s:3 },
- { n:'สมโณฤกษ์', g:'นักบวช', t:'ความสงบ ทำบุญ บวช เริ่มเรียน ไหว้ครู', s:1 }
+ { n:'Talitho', g:'The Petitioner', t:'Good for asking for help, applying for jobs, loans, proposals, negotiating debt', s:1 },
+ { n:'Mahatthano', g:'The Millionaire', t:'Strong for wealth: opening a shop, investing, marrying, moving into a new home', s:3 },
+ { n:'Choro', g:'The Thief', t:'Only for fierce competition. Avoid ceremonies and contracts.', s:-2 },
+ { n:'Phumipalo', g:'The Guardian of the Land', t:'Lasting stability: building, buying land, taking delivery of a car, signing, marrying', s:3 },
+ { n:'Thesatri', g:'The Traveller', t:'Lively: travel, opening a restaurant, entertainment, crowded events', s:1 },
+ { n:'Thewi', g:'The Beauty', t:'Charm and love: engagement, marriage, opening a beauty business, doing your hair', s:3 },
+ { n:'Phetchakhat', g:'The Executioner', t:'Good for cutting ties, dropping habits and lawsuits. Avoid ceremonies.', s:-3 },
+ { n:'Racha', g:'The King', t:'Honour: meeting superiors, taking a post, every kind of ceremony', s:3 },
+ { n:'Samano', g:'The Monk', t:'Peace: making merit, ordination, starting studies, honouring teachers', s:1 }
 ];
-DD.NAK = ['อัศวินี','ภรณี','กฤติกา','โรหิณี','มฤคศิร','อารทรา','ปุนัพสุ','ปุษยะ','อาศเลษา','มาฆะ','บุพผลคุนี','อุตรผลคุนี','หัสตะ','จิตรา','สวาติ','วิสาขะ','อนุราธะ','เชษฐะ','มูละ','บุพพาษาฒ','อุตราษาฒ','ศรวณะ','ธนิษฐะ','ศตภิษัช','บุพภัทรบท','อุตรภัทรบท','เรวดี'];
+DD.NAK = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
 
-/* 77 จังหวัด: พิกัดตัวจังหวัดโดยประมาณ */
-DD.PROVINCES = [['กรุงเทพมหานคร',13.75,100.5],['กระบี่',8.09,98.91],['กาญจนบุรี',14.02,99.53],['กาฬสินธุ์',16.43,103.51],['กำแพงเพชร',16.48,99.52],['ขอนแก่น',16.44,102.83],['จันทบุรี',12.61,102.1],['ฉะเชิงเทรา',13.69,101.07],['ชลบุรี',13.36,100.98],['ชัยนาท',15.19,100.13],['ชัยภูมิ',15.81,102.03],['ชุมพร',10.49,99.18],['เชียงราย',19.91,99.83],['เชียงใหม่',18.79,98.98],['ตรัง',7.56,99.61],['ตราด',12.24,102.52],['ตาก',16.88,99.13],['นครนายก',14.21,101.21],['นครปฐม',13.82,100.06],['นครพนม',17.39,104.77],['นครราชสีมา',14.98,102.1],['นครศรีธรรมราช',8.43,99.96],['นครสวรรค์',15.7,100.14],['นนทบุรี',13.86,100.51],['นราธิวาส',6.43,101.82],['น่าน',18.78,100.78],['บึงกาฬ',18.36,103.65],['บุรีรัมย์',14.99,103.1],['ปทุมธานี',14.02,100.53],['ประจวบคีรีขันธ์',11.81,99.8],['ปราจีนบุรี',14.05,101.37],['ปัตตานี',6.87,101.25],['พระนครศรีอยุธยา',14.35,100.57],['พะเยา',19.17,99.9],['พังงา',8.45,98.53],['พัทลุง',7.62,100.07],['พิจิตร',16.44,100.35],['พิษณุโลก',16.82,100.27],['เพชรบุรี',13.11,99.94],['เพชรบูรณ์',16.42,101.16],['แพร่',18.14,100.14],['ภูเก็ต',7.88,98.39],['มหาสารคาม',16.18,103.3],['มุกดาหาร',16.54,104.72],['แม่ฮ่องสอน',19.3,97.97],['ยโสธร',15.79,104.15],['ยะลา',6.54,101.28],['ร้อยเอ็ด',16.05,103.65],['ระนอง',9.96,98.63],['ระยอง',12.68,101.28],['ราชบุรี',13.54,99.82],['ลพบุรี',14.8,100.65],['ลำปาง',18.29,99.49],['ลำพูน',18.58,99.01],['เลย',17.49,101.73],['ศรีสะเกษ',15.12,104.32],['สกลนคร',17.16,104.15],['สงขลา',7.2,100.6],['สตูล',6.62,100.07],['สมุทรปราการ',13.6,100.6],['สมุทรสงคราม',13.41,100],['สมุทรสาคร',13.55,100.27],['สระแก้ว',13.82,102.06],['สระบุรี',14.53,100.91],['สิงห์บุรี',14.89,100.4],['สุโขทัย',17.01,99.82],['สุพรรณบุรี',14.47,100.12],['สุราษฎร์ธานี',9.14,99.33],['สุรินทร์',14.88,103.49],['หนองคาย',17.88,102.74],['หนองบัวลำภู',17.2,102.44],['อ่างทอง',14.59,100.45],['อำนาจเจริญ',15.86,104.63],['อุดรธานี',17.41,102.79],['อุตรดิตถ์',17.62,100.1],['อุทัยธานี',15.38,100.02],['อุบลราชธานี',15.24,104.85]];
+/* 77 provinces: approximate coordinates of the capital */
+DD.PROVINCES = [['Bangkok',13.75,100.5],['Krabi',8.09,98.91],['Kanchanaburi',14.02,99.53],['Kalasin',16.43,103.51],['Kamphaeng Phet',16.48,99.52],['Khon Kaen',16.44,102.83],['Chanthaburi',12.61,102.1],['Chachoengsao',13.69,101.07],['Chon Buri',13.36,100.98],['Chai Nat',15.19,100.13],['Chaiyaphum',15.81,102.03],['Chumphon',10.49,99.18],['Chiang Rai',19.91,99.83],['Chiang Mai',18.79,98.98],['Trang',7.56,99.61],['Trat',12.24,102.52],['Tak',16.88,99.13],['Nakhon Nayok',14.21,101.21],['Nakhon Pathom',13.82,100.06],['Nakhon Phanom',17.39,104.77],['Nakhon Ratchasima',14.98,102.1],['Nakhon Si Thammarat',8.43,99.96],['Nakhon Sawan',15.7,100.14],['Nonthaburi',13.86,100.51],['Narathiwat',6.43,101.82],['Nan',18.78,100.78],['Bueng Kan',18.36,103.65],['Buri Ram',14.99,103.1],['Pathum Thani',14.02,100.53],['Prachuap Khiri Khan',11.81,99.8],['Prachin Buri',14.05,101.37],['Pattani',6.87,101.25],['Ayutthaya',14.35,100.57],['Phayao',19.17,99.9],['Phang Nga',8.45,98.53],['Phatthalung',7.62,100.07],['Phichit',16.44,100.35],['Phitsanulok',16.82,100.27],['Phetchaburi',13.11,99.94],['Phetchabun',16.42,101.16],['Phrae',18.14,100.14],['Phuket',7.88,98.39],['Maha Sarakham',16.18,103.3],['Mukdahan',16.54,104.72],['Mae Hong Son',19.3,97.97],['Yasothon',15.79,104.15],['Yala',6.54,101.28],['Roi Et',16.05,103.65],['Ranong',9.96,98.63],['Rayong',12.68,101.28],['Ratchaburi',13.54,99.82],['Lop Buri',14.8,100.65],['Lampang',18.29,99.49],['Lamphun',18.58,99.01],['Loei',17.49,101.73],['Si Sa Ket',15.12,104.32],['Sakon Nakhon',17.16,104.15],['Songkhla',7.2,100.6],['Satun',6.62,100.07],['Samut Prakan',13.6,100.6],['Samut Songkhram',13.41,100],['Samut Sakhon',13.55,100.27],['Sa Kaeo',13.82,102.06],['Saraburi',14.53,100.91],['Sing Buri',14.89,100.4],['Sukhothai',17.01,99.82],['Suphan Buri',14.47,100.12],['Surat Thani',9.14,99.33],['Surin',14.88,103.49],['Nong Khai',17.88,102.74],['Nong Bua Lam Phu',17.2,102.44],['Ang Thong',14.59,100.45],['Amnat Charoen',15.86,104.63],['Udon Thani',17.41,102.79],['Uttaradit',17.62,100.1],['Uthai Thani',15.38,100.02],['Ubon Ratchathani',15.24,104.85]];
 if (typeof module !== 'undefined') module.exports = DD;
 })(typeof window !== 'undefined' ? window : globalThis);

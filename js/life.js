@@ -1,11 +1,11 @@
-/* เครื่องคำนวณของกลุ่ม "อ่านลึกทั้งชีวิต": ปฏิทินจันทรคติไทย กราฟชีวิต เลขเจ็ดตัว เส้นเวลาชีวิต และดวงคู่ */
+/* Engine for the "whole life, in depth" group: Thai lunar calendar, life graph, seven numbers, life timeline and pairs */
 (function (root) {
   const DD = (root.DD = root.DD || {});
   const A = DD.astro || require('./astro.js'), C = DD.cn || require('./cn.js'), K = DD.sky || require('./sky.js');
   const mod = A.mod, Y = 365.2425, DAY = 864e5;
 
-  /* ===== ปฏิทินจันทรคติไทย =====
-     ปีเริ่มที่ขึ้น 1 ค่ำ เดือน 5 เริ่มนับ 3 เม.ย. 1916  a = ปกติ 354 วัน  b = อธิกวาร 355 วัน  c = อธิกมาส 384 วัน */
+  /* ===== Thai lunar calendar =====
+     A year starts on waxing 1 of month 5, counted from 3 Apr 1916. a = normal 354 days, b = extra day 355, c = extra month 384 */
   const TYPES = 'abcacabcaacbcaacbacabcacaacbacacbacabcaacacbacabcacabcaacbacacbacaacbcaacbacacbacabcaacacbacabcacaacbacabcacabcaacbcaacbacabcacaacbacacbacabcaacac';
   const LEN = { a: 354, b: 355, c: 384 }, START = Date.UTC(1916, 3, 3) / DAY;
   function thaiLunar(d) {
@@ -20,13 +20,13 @@
     }
     return null;
   }
-  /* ตัวตั้งของเลขไทย: วัน (อาทิตย์ = 1) เดือนไทย และปีนักษัตร (ชวด = 1) วันใหม่เริ่ม 06:00 */
+  /* seeds of the Thai systems: day (Sunday = 1), Thai month and zodiac year (Rat = 1); a new day starts at 06:00 */
   function seed(p) {
     const d = p.time && p.time.h < 6 ? A.addDays(p, -1) : { y: p.y, m: p.m, d: p.d }, L = thaiLunar(d);
     return { d, L, day: A.weekday(d) + 1, month: L.month, year: L.animal + 1 };
   }
 
-  /* ===== กราฟชีวิต 12 ช่อง ===== */
+  /* ===== life graph, 12 boxes ===== */
   function graph(p) {
     const s = seed(p), v = Array.from({ length: 12 }, (_, i) => {
       const a = i < 7 ? mod(s.day - 1 + i, 7) + 1 : 0, b = mod(s.month - 1 + i, 12) + 1, c = mod(s.year - 1 + i, 12) + 1, sum = a + b + c, n = mod(sum - 1, 12) + 1;
@@ -35,14 +35,14 @@
     return { ...s, v };
   }
 
-  /* ===== เลขเจ็ดตัว: ฐานวัน ฐานเดือน ฐานปี และผลรวม ===== */
+  /* ===== seven numbers: day, month and year base plus the total ===== */
   function seven(p) {
     const s = seed(p), row = (n) => Array.from({ length: 7 }, (_, i) => mod(n - 1 + i, 7) + 1), rows = [row(s.day), row(s.month), row(s.year)];
     return { ...s, rows, sum: rows[0].map((x, i) => x + rows[1][i] + rows[2][i]), groups: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ n, at: rows.map((r) => r.indexOf(n)) })) };
   }
 
-  /* ===== เส้นเวลาชีวิต ===== */
-  /* กฎ: [รหัส, ดาว, นับจาก, ภพที่เข้า, ด้าน, น้ำหนัก] */
+  /* ===== life timeline ===== */
+  /* rule: [id, planet, counted from, houses entered, area, weight] */
   const RULES = [
     ['j2', 5, 'base', [1], 'money', 1], ['j4', 5, 'base', [3], 'home', 1], ['j5', 5, 'base', [4], 'love', 1], ['j7', 5, 'base', [6], 'love', 1],
     ['j9', 5, 'base', [8], 'far', 1], ['j10', 5, 'base', [9], 'work', 1], ['j11', 5, 'base', [10], 'money', 1],
@@ -59,20 +59,20 @@
       sign[pl].forEach((s, i) => { if (hs.includes(mod(s - b, 12))) { if (run && i - run.b <= 30) { run.b = i; run.n++; } else { run = { a: i, b: i, n: 1 }; L.push(run); } } });
       for (const r of L) if (r.n * STEP >= 90) ev.push({ k, p: pl, area, w, from: (r.a * STEP) / Y, to: Math.min(((r.b + 1) * STEP) / Y, end), open: r.b >= n, id: k + Math.round((r.a * STEP) / 30) });
     }
-    /* หมุดหมายที่ทุกคนเจอในวัยใกล้กัน */
+    /* milestones everyone meets at similar ages */
     for (const [k, b, ang, lo, hi, area] of [['m30', 6, 0, 27.5, 31.5, 'self'], ['m42', 7, 180, 38, 45, 'self'], ['m59', 6, 0, 56.5, 61, 'self']]) if (hi < end) { const r = K.returnAge(c.date, b, ang, lo, hi); if (r) ev.push({ k, p: b === 6 ? 7 : 0, area, w: 0, from: r.age - 0.5, to: r.age + 0.5, id: k, mark: true }); }
     ev.sort((x, y) => x.from - y.from || x.to - y.to);
     const chapters = A.taksaPeriods(c.planet, end), dateAt = (a) => A.thaiParts(new Date(t0 + a * Y * DAY));
     const chap = chapters.find((x) => age >= x.from && age < x.to) || chapters[0], sub = chap.subs.find((x) => age >= x.from && age < x.to) || chap.subs[0];
-    /* คะแนนรายปีปฏิทิน: ส่วนของปีที่ซ้อนกับแต่ละช่วง */
+    /* score per calendar year: the share of the year covered by each period */
     const years = []; for (let y = p.y; y <= p.y + Math.floor(end); y++) { const a = (y - p.y) - ((p.m - 1) * 30.4 + p.d) / Y, b = a + 1; let s = 0; const by = {}; for (const e of ev) { const o = Math.min(b, e.to) - Math.max(a, e.from); if (o > 0) { s += o * e.w; if (e.w) by[e.area] = (by[e.area] || 0) + o * e.w; } } years.push({ y, s, by, age: y - p.y }); }
     return (cache[key] = { c, age, end, ev, chapters, chap, sub, years, dateAt, born: t0 });
   }
   const band = (a) => (a < 6 ? 0 : a < 13 ? 1 : a < 19 ? 2 : 3);
 
-  /* ===== ดวงคู่แบบสี่เสา ===== */
+  /* ===== pairs by Four Pillars ===== */
   const HE6 = (a, b) => mod(a + b, 12) === 1, HE3 = (a, b) => a !== b && mod(a - b, 4) === 0, CHONG = (a, b) => mod(a - b, 12) === 6, HAI = (a, b) => mod(a + b, 12) === 7, HE5 = (a, b) => mod(a - b, 10) === 5;
-  const PEACH = [9, 6, 3, 0]; /* ดาวดอกท้อของกลุ่มสามสมพงษ์ ตามกิ่งวัน mod 4 */
+  const PEACH = [9, 6, 3, 0]; /* Peach Blossom by the group of the day branch, mod 4 */
   const peach = (b) => PEACH[b % 4];
   const TH = (d, k) => (d <= k ? 1 - d / k : 0);
   function couple(a, b) {
@@ -87,7 +87,7 @@
     const last = cl(30 + (fill(x, y) + fill(y, x)) * 34 + (HE6(...yb) || HE3(...yb) ? 12 : CHONG(...yb) ? -8 : 0) + (HE6(...bd) || HE3(...bd) ? 8 : 0));
     return { me: x, you: y, na, nb, pull, ease, last, total: Math.round(pull * 0.3 + ease * 0.4 + last * 0.3), seesMe: C.tenGod(y.dm, x.dm), seesYou: C.tenGod(x.dm, y.dm), stem, day: bd, fill: [fill(x, y), fill(y, x)] };
   }
-  /* คะแนนของวันสำหรับการเข้าหา: ให้น้ำหนักกิ่งวันของอีกฝ่ายมากที่สุด */
+  /* score of a day for approaching someone: their day branch weighs most */
   function windows(cp, from, days = 63) {
     return Array.from({ length: days }, (_, i) => {
       const d = A.addDays(from, i), g = C.dayPillar(d), why = [], yb = cp.you.day.b, mb = cp.me.day.b; let s = 0; const add = (v, t) => { s += v; why.push([v, t]); };
@@ -98,7 +98,7 @@
       return { d, g, s, why, lv: s >= 4 ? 3 : s >= 2 ? 2 : s <= -2 ? 0 : 1 };
     });
   }
-  /* ยามที่กิ่งเข้ากับกิ่งวันของอีกฝ่าย ช่วง 07:00–22:59 */
+  /* hours whose branch suits their day branch, 07:00-22:59 */
   const goodHours = (b) => [4, 5, 6, 7, 8, 9, 10, 11].filter((h) => HE6(h, b) || HE3(h, b));
 
   DD.life = { thaiLunar, seed, graph, seven, timeline, band, couple, windows, goodHours, peach, HE6, HE3, CHONG, HE5, TYPES };

@@ -1,5 +1,5 @@
-/* แกนคำนวณศาสตร์จีน: ปฏิทินจันทรคติ สี่เสา จื่อเวย ฮวงจุ้ย ทงชู และอี้จิง
-   ก้านฟ้า 0=甲…9=癸  กิ่งดิน 0=子(ชวด)…11=亥(กุน)  ธาตุ 0=ไม้ 1=ไฟ 2=ดิน 3=ทอง 4=น้ำ */
+/* Chinese engine: lunar calendar, Four Pillars, Zi Wei, feng shui, Tong Shu and I Ching.
+   Stems 0=甲…9=癸, branches 0=子 (Rat)…11=亥 (Pig), elements 0 Wood 1 Fire 2 Earth 3 Metal 4 Water */
 (function (root) {
   const DD = (root.DD = root.DD || {});
   const A = root.Astronomy || require('../vendor/astronomy.browser.min.js');
@@ -7,10 +7,10 @@
   const { mod, serial } = T;
   const DAY = 864e5;
 
-  /* ===== สารทและเดือน ===== */
+  /* ===== solar terms and months ===== */
   const sunLon = (date) => A.SunPosition(date).elon;
   const dateOf = (p, t) => T.utc(p, t ? t.h : 12, t ? t.min : 0);
-  /* สารทลำดับ k (0 = ลี่ชุน ลองจิจูด 315°) ถัดไปหรือก่อนหน้าของเวลาที่ให้ เฉพาะตัวเปิดเดือน (ทุก 30°) */
+  /* next or previous month-opening term (every 30 degrees), k = 0 is Lichun at longitude 315 */
   function jie(date, dir) {
     const off = mod(sunLon(date) - 315, 30), lon = mod(sunLon(date) - off + (dir > 0 ? 30 : 0), 360);
     const start = new Date(date.getTime() - (dir > 0 ? 0.01 : 33) * DAY);
@@ -23,19 +23,19 @@
     return out;
   }
 
-  /* ===== สี่เสา ===== */
+  /* ===== Four Pillars ===== */
   const gz = (n) => ({ i: mod(n, 60), s: mod(n, 10), b: mod(n, 12) });
   const dayPillar = (d) => gz(serial(d) + 17);
   const STEM_EL = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
   const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
   const HIDDEN = [[9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4], [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]];
   const NAYIN_EL = [3, 1, 0, 2, 3, 1, 4, 2, 3, 0, 4, 2, 1, 0, 4, 3, 1, 0, 2, 3, 1, 4, 2, 3, 0, 4, 2, 1, 0, 4];
-  /* สิบเทพ: ลำดับ 0 เพื่อน 1 แย่งทรัพย์ 2 เทพอาหาร 3 ซางกวน 4 ลาภลอย 5 ทรัพย์ตรง 6 เจ็ดสังหาร 7 ขุนนางตรง 8 ตราเฉียง 9 ตราตรง */
+  /* Ten Gods: 0 Friend 1 Rob Wealth 2 Eating God 3 Hurting Officer 4 Indirect Wealth 5 Direct Wealth 6 Seven Killings 7 Direct Officer 8 Indirect Seal 9 Direct Seal */
   const tenGod = (dm, s) => mod(STEM_EL[s] - STEM_EL[dm], 5) * 2 + (dm % 2 === s % 2 ? 0 : 1);
 
   function pillars(p, t) {
     const date = dateOf(p, t), lon = sunLon(date);
-    /* ปีเริ่มที่ลี่ชุน (ดวงอาทิตย์ 315°) */
+    /* the year starts at Lichun (Sun at 315 degrees) */
     const y = p.m <= 2 && lon < 315 && lon > 180 ? p.y - 1 : p.y;
     const year = gz(y - 4), mi = Math.floor(mod(lon - 315, 360) / 30);
     const month = gz((year.s % 5) * 12 + 2 + mi);
@@ -44,13 +44,13 @@
     const hour = t ? gz((day.s % 5) * 12 + hb) : null;
     return { y, date, year, month, day, hour };
   }
-  /* เวลาสุริยคติแท้: ปรับลองจิจูดจากเมริเดียน 105° และสมการเวลา */
+  /* true solar time: longitude correction from the 105 degree meridian plus the equation of time */
   function trueSolar(p, t, lng) {
     const date = dateOf(p, t), ha = mod((A.SiderealTime(date) * 15 + lng) - A.Equator('Sun', date, new A.Observer(0, lng, 0), true, true).ra * 15, 360);
     const min = Math.round(mod(ha / 15 + 12, 24) * 60) % 1440;
     return { h: Math.floor(min / 60), min: min % 60, diff: mod(min - (t.h * 60 + t.min) + 720, 1440) - 720 };
   }
-  /* น้ำหนักธาตุ: ก้านฟ้าละ 10 กิ่งดินละ 10 (แบ่งตามก้านซ่อน) กิ่งเดือนคูณสอง */
+  /* element weights: 10 per stem, 10 per branch split over its hidden stems, month branch counts double */
   const SPLIT = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.25, 0.15] };
   function bazi(p, t) {
     const P = pillars(p, t), list = [P.year, P.month, P.day, P.hour].filter(Boolean), w = [0, 0, 0, 0, 0], gods = Array(10).fill(0), dm = P.day.s;
@@ -66,18 +66,18 @@
     const cold = [11, 0, 1].includes(P.month.b), hot = [5, 6, 7].includes(P.month.b);
     return { ...P, dm, el: e, pct, gods, support, level, good, bad: [0, 1, 2, 3, 4].filter((x) => !good.includes(x)), season: cold ? 'cold' : hot ? 'hot' : '' };
   }
-  /* วัยจรสิบปี: หยางชาย/หยินหญิงเดินหน้า ระยะถึงสารทเปิดเดือนสามวันเท่ากับหนึ่งปี */
+  /* ten-year luck: forwards for Yang men and Yin women, three days to the next term make one year */
   function luck(P, sex, n = 9) {
     const fwd = (P.year.s % 2 === 0) === (sex === 'm'), j = jie(P.date, fwd ? 1 : -1);
     const start = Math.abs(j.getTime() - P.date.getTime()) / DAY / 3;
     return { fwd, start, list: Array.from({ length: n }, (_, k) => ({ ...gz(P.month.i + (fwd ? k + 1 : -k - 1)), from: start + k * 10, to: start + (k + 1) * 10 })) };
   }
 
-  /* ===== ปฏิทินจันทรคติจีน (เวลาจีน UTC+8) ===== */
+  /* ===== Chinese lunar calendar (China time, UTC+8) ===== */
   const cnDay = (date) => Math.floor((date.getTime() + 8 * 36e5) / DAY);
   const suiCache = {};
   const solstice = (y) => cnDay(A.Seasons(y).dec_solstice.date);
-  /* เดือนทั้งหมดตั้งแต่เดือน 11 ของปี y-1 ถึงก่อนเดือน 11 ของปี y */
+  /* all months from month 11 of year y-1 up to month 11 of year y */
   function sui(y) {
     if (suiCache[y]) return suiCache[y];
     const s0 = solstice(y - 1), s1 = solstice(y);
@@ -85,7 +85,7 @@
     let nm = cnDay(A.SearchMoonPhase(0, new Date((s0 - 33) * DAY), 35).date), n2 = next(nm);
     while (n2 <= s0) { nm = n2; n2 = next(nm); }
     const starts = [nm]; while (starts[starts.length - 1] <= s1) starts.push(next(starts[starts.length - 1]));
-    /* เดือนสุดท้ายที่ไม่เกินเหมายันคือเดือน 11 ของรอบถัดไป */
+    /* the last month starting on or before the winter solstice is month 11 of the next cycle */
     starts.pop(); const n = starts.length - 1, months = []; let leap = -1;
     if (n === 13) {
       const zq = (day) => Math.floor(sunLon(new Date(day * DAY - 8 * 36e5)) / 30);
@@ -100,10 +100,10 @@
     return null;
   }
 
-  /* ===== จื่อเวยโต่วซู่ ===== */
+  /* ===== Zi Wei Dou Shu ===== */
   const LU = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0], KUI = [1, 0, 11, 11, 1, 0, 1, 6, 3, 3], YUE = [7, 8, 9, 9, 7, 8, 7, 2, 5, 5];
-  /* ดาวหลัก 0-13: 紫微 天機 太陽 武曲 天同 廉貞 天府 太陰 貪狼 巨門 天相 天梁 七殺 破軍
-     ดาวช่วย 14-23: 文昌 文曲 左輔 右弼 祿存 擎羊 陀羅 天魁 天鉞 火星 24: 鈴星 */
+  /* major stars 0-13: 紫微 天機 太陽 武曲 天同 廉貞 天府 太陰 貪狼 巨門 天相 天梁 七殺 破軍
+     helper stars 14-23: 文昌 文曲 左輔 右弼 祿存 擎羊 陀羅 天魁 天鉞 火星 24: 鈴星 */
   const HUA = [[5, 13, 3, 2], [1, 11, 0, 7], [4, 1, 14, 5], [7, 4, 1, 9], [8, 7, 17, 1], [3, 8, 11, 15], [2, 3, 7, 4], [9, 2, 15, 14], [11, 0, 16, 3], [13, 9, 7, 8]];
   function ziwei(p, t, sex) {
     const h = Math.floor(mod(t.h + 1, 24) / 2), L = lunar(t.h >= 23 ? T.addDays(p, 1) : p);
@@ -129,10 +129,10 @@
     return { L, m, ys, yb, h, ming, body, bureau, at, hua, palaces, fwd };
   }
 
-  /* ===== ฮวงจุ้ย ===== */
-  /* บิตเส้นของตรีลักษณ์ ล่าง|กลาง|บน เรียงตามเลขกว้า 1-9 */
+  /* ===== feng shui ===== */
+  /* trigram line bits, lower|middle|upper, by Kua number 1-9 */
   const GUA_BITS = { 1: [0, 1, 0], 2: [0, 0, 0], 3: [1, 0, 0], 4: [0, 1, 1], 6: [1, 1, 1], 7: [1, 1, 0], 8: [0, 0, 1], 9: [1, 0, 1] };
-  const GUA_DIR = { 1: 0, 8: 1, 3: 2, 4: 3, 9: 4, 2: 5, 7: 6, 6: 7 }; /* 0=เหนือ เวียนตามเข็ม ทีละ 45° */
+  const GUA_DIR = { 1: 0, 8: 1, 3: 2, 4: 3, 9: 4, 2: 5, 7: 6, 6: 7 }; /* 0 = north, clockwise in steps of 45 degrees */
   const FLIP = [[0, 0, 1], [1, 1, 0], [1, 1, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 1, 1], [0, 1, 0]]; /* 生氣 天醫 延年 伏位 禍害 六煞 五鬼 絕命 */
   function kua(y, sex) { let k = sex === 'm' ? mod(11 - (y % 9) - 1, 9) + 1 : mod((y % 9) + 4 - 1, 9) + 1; if (k === 5) k = sex === 'm' ? 2 : 8; return k; }
   function mansions(k) {
@@ -140,31 +140,31 @@
     FLIP.forEach((f, i) => { const b = GUA_BITS[k].map((x, j) => x ^ f[j]).join(''); const g = Object.keys(GUA_BITS).find((q) => GUA_BITS[q].join('') === b); out[GUA_DIR[g]] = i; });
     return out;
   }
-  /* ดาวเหินประจำปี: ลำดับ กลาง ตต.น. ต. ตอ.น. ใต้ เหนือ ตต.ต. ตอ. ตอ.ต. */
+  /* yearly flying stars: centre, NW, W, NE, S, N, SW, E, SE */
   const PATH = [-1, 7, 6, 1, 4, 0, 5, 2, 3];
   function flying(y) { const c = kuaRaw(y), out = {}; PATH.forEach((d, i) => { const n = mod(c + i - 1, 9) + 1; if (d < 0) out.c = n; else out[d] = n; }); return out; }
   const kuaRaw = (y) => mod(11 - (y % 9) - 1, 9) + 1;
 
-  /* ===== ทงชู ===== */
+  /* ===== Tong Shu almanac ===== */
   const YELLOW = [1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0]; /* 青龍 明堂 天刑 朱雀 金匱 天德 白虎 玉堂 天牢 玄武 司命 勾陳 */
   const dragonStart = (b) => mod((b % 6) * 2 + 8, 12);
   function almanac(d) {
     const day = dayPillar(d), date = T.utc(d, 12), P = pillars(d, { h: 12, min: 0 }), next = termIndex(T.utc(T.addDays(d, 1), 0)), prev = termIndex(T.utc(d, 0));
-    /* วันที่สารทเปลี่ยนให้นับเดือนใหม่ทั้งวัน */
+    /* the day on which the term changes counts wholly to the new month */
     const mi = Math.floor(next / 2), mb = mod(2 + mi, 12);
     const officer = mod(day.b - mb, 12), god = mod(day.b - dragonStart(mb), 12);
     return { day, month: P.month, year: P.year, mb, officer, god, yellow: !!YELLOW[god], clash: mod(day.b + 6, 12), sha: [4, 2, 0, 6][day.b % 4], term: termIndex(date), termToday: next !== prev ? next : null,
       hours: Array.from({ length: 12 }, (_, h) => { const g = mod(h - dragonStart(day.b), 12); return { h, god: g, good: !!YELLOW[g], s: gz((day.s % 5) * 12 + h).s }; }), lunar: lunar(d) };
   }
 
-  /* ===== อี้จิง: ตรีลักษณ์ 0=ฟ้า 1=บึง 2=ไฟ 3=ฟ้าร้อง 4=ลม 5=น้ำ 6=ภูเขา 7=ดิน; ตาราง [ล่าง][บน] ===== */
+  /* ===== I Ching: trigrams 0 Heaven 1 Lake 2 Fire 3 Thunder 4 Wind 5 Water 6 Mountain 7 Earth; table [lower][upper] ===== */
   const TRI = [[1, 1, 1], [1, 1, 0], [1, 0, 1], [1, 0, 0], [0, 1, 1], [0, 1, 0], [0, 0, 1], [0, 0, 0]];
   const KW = [[1, 43, 14, 34, 9, 5, 26, 11], [10, 58, 38, 54, 61, 60, 41, 19], [13, 49, 30, 55, 37, 63, 22, 36], [25, 17, 21, 51, 42, 3, 27, 24], [44, 28, 50, 32, 57, 48, 18, 46], [6, 47, 64, 40, 59, 29, 4, 7], [33, 31, 56, 62, 53, 39, 52, 15], [12, 45, 35, 16, 20, 8, 23, 2]];
   const triOf = (l) => TRI.findIndex((t) => t.join() === l.join());
   const hexNo = (lines) => KW[triOf(lines.slice(0, 3))][triOf(lines.slice(3))];
   const hexLines = (n) => { for (let l = 0; l < 8; l++) for (let u = 0; u < 8; u++) if (KW[l][u] === n) return [...TRI[l], ...TRI[u]]; };
   const hexTri = (n) => { for (let l = 0; l < 8; l++) for (let u = 0; u < 8; u++) if (KW[l][u] === n) return [l, u]; };
-  /* เส้นจากเหรียญสามอัน: 6 หยินแปร 7 หยาง 8 หยิน 9 หยางแปร */
+  /* line from three coins: 6 changing yin, 7 yang, 8 yin, 9 changing yang */
   function cast(v) { const a = v.map((x) => x % 2), b = v.map((x) => (x === 6 ? 1 : x === 9 ? 0 : x % 2)), moving = v.map((x, i) => (x === 6 || x === 9 ? i : -1)).filter((i) => i >= 0); return { no: hexNo(a), to: moving.length ? hexNo(b) : null, moving, lines: a, nuclear: hexNo([a[1], a[2], a[3], a[2], a[3], a[4]]) }; }
 
   DD.cn = { jie, termIndex, termDates, gz, dayPillar, STEM_EL, BRANCH_EL, HIDDEN, NAYIN_EL, tenGod, pillars, trueSolar, bazi, luck, lunar, sui, ziwei, HUA, kua, mansions, flying, GUA_BITS, GUA_DIR, YELLOW, almanac, TRI, KW, hexNo, hexLines, hexTri, cast, sunLon };

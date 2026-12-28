@@ -1,5 +1,5 @@
-/* แกนคำนวณดวงสากล (สายนะ/tropical) มุมดาว ดาวจร วัฏจักรชีวิต และท้องฟ้า
-   ดาว: 0 อาทิตย์ 1 จันทร์ 2 พุธ 3 ศุกร์ 4 อังคาร 5 พฤหัส 6 เสาร์ 7 ยูเรนัส 8 เนปจูน 9 พลูโต 10 โหนดเหนือ */
+/* Western engine (tropical): planet angles, transits, life cycles and the sky.
+   Bodies: 0 Sun 1 Moon 2 Mercury 3 Venus 4 Mars 5 Jupiter 6 Saturn 7 Uranus 8 Neptune 9 Pluto 10 north node */
 (function (root) {
   const DD = (root.DD = root.DD || {});
   const A = root.Astronomy || require('../vendor/astronomy.browser.min.js');
@@ -15,12 +15,12 @@
   const arc = (a, b) => mod(a - b + 180, 360) - 180;
   const speed = (p, date) => arc(lon(p, new Date(date.getTime() + DAY / 4)), lon(p, new Date(date.getTime() - DAY / 4))) * 2;
 
-  /* เรือนชะตาแบบพลาซิดัส */
+  /* Placidus houses */
   function houses(date, lat, lng) {
     const t = cent(date), e = (23.4392911 - 0.0130042 * t) * RAD, f = lat * RAD, ramc = mod(A.SiderealTime(date) * 15 + lng, 360);
     const ecl = (ra) => mod(Math.atan2(Math.sin(ra * RAD), Math.cos(ra * RAD) * Math.cos(e)) / RAD, 360);
     const mc = ecl(ramc), th = ramc * RAD, asc = mod(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(f) * Math.sin(e))) / RAD, 360);
-    /* หาองศาที่เดินได้สัดส่วน k ของครึ่งโค้งวัน (ภพ 11 12) หรือครึ่งโค้งคืน (ภพ 2 3) */
+    /* find the degree that has covered share k of the half day arc (houses 11, 12) or half night arc (2, 3) */
     const cusp = (k, night) => {
       let ra = ramc + (night ? 180 - 90 * k : 90 * k);
       for (let i = 0; i < 40; i++) {
@@ -35,7 +35,7 @@
   }
   const houseOf = (l, c) => { for (let i = 0; i < 12; i++) if (mod(l - c[i], 360) < mod(c[(i + 1) % 12] - c[i], 360)) return i; return 0; };
 
-  /* มุมสัมพันธ์: 0 กุม 1 โยค60 2 ฉาก90 3 ตรีโกณ120 4 เล็ง180 */
+  /* aspects: 0 conjunction, 1 sextile 60, 2 square 90, 3 trine 120, 4 opposition 180 */
   const ASPECTS = [{ a: 0, orb: 8 }, { a: 60, orb: 4 }, { a: 90, orb: 7 }, { a: 120, orb: 7 }, { a: 180, orb: 8 }];
   function aspectOf(l1, l2, scale = 1) {
     const d = Math.abs(arc(l1, l2));
@@ -53,8 +53,8 @@
     return { date, known, H, pos, asp, el, mode };
   }
 
-  /* ===== ดาวจร ===== */
-  /* ช่วงที่ดาวจร p ทำมุมกับจุดกำเนิด (คลาดไม่เกิน orb) */
+  /* ===== transits ===== */
+  /* periods in which moving planet p makes an aspect to a birth point, within orb */
   function transits(points, from, days, bodies = [5, 6, 7, 8, 9], orb = 1.5, step = 3) {
     const out = [], n = Math.ceil(days / step);
     for (const p of bodies) {
@@ -66,20 +66,20 @@
     }
     return out.sort((x, y) => x.a - y.a);
   }
-  /* ช่วงพักร์ของดาว p */
+  /* retrograde periods of planet p */
   function retros(p, from, days, step = 1) {
     const out = []; let run = null, prev = lon(p, from);
     for (let i = step; i <= days; i += step) { const l = lon(p, new Date(from.getTime() + i * DAY)), r = arc(l, prev) < 0; prev = l; if (r) { if (!run) run = { a: i - step, b: i }; run.b = i; } else if (run) { out.push(run); run = null; } }
     if (run) out.push(run); return out;
   }
-  /* วันที่ดาว p กลับมาทำมุม ang กับตำแหน่งเกิด ครั้งแรกในช่วงอายุที่กำหนด */
+  /* day on which planet p returns to angle ang from its birth place, first time inside the age range */
   function returnAge(birth, p, ang, a0, a1) {
     const target = mod(lon(p, birth) + ang, 360), Y = 365.2425 * DAY, f = (y) => arc(lon(p, new Date(birth.getTime() + y * Y)), target);
     let prev = f(a0); for (let y = a0 + 0.05; y <= a1; y += 0.05) { const v = f(y); if (prev * v <= 0 && Math.abs(prev) < 30 && Math.abs(v) < 30) { let lo = y - 0.05, hi = y; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return { age: hi, date: new Date(birth.getTime() + hi * Y) }; } prev = v; }
     return null;
   }
 
-  /* ===== ท้องฟ้า: คืนฟังก์ชันแปลงเวกเตอร์ EQJ เป็น [x ตะวันออก, y เหนือ, z เหนือหัว] ===== */
+  /* ===== sky: returns a function from EQJ vector to [x east, y north, z overhead] ===== */
   function horizon(date, lat, lng) {
     const r = A.Rotation_EQJ_HOR(new A.AstroTime(date), new A.Observer(lat, lng, 0)).rot;
     return (v) => { const n = r[0][0] * v[0] + r[1][0] * v[1] + r[2][0] * v[2], w = r[0][1] * v[0] + r[1][1] * v[1] + r[2][1] * v[2], z = r[0][2] * v[0] + r[1][2] * v[1] + r[2][2] * v[2]; return [-w, n, z]; };

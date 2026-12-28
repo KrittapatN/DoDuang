@@ -1,111 +1,111 @@
 (function (root) {
 const DD = (root.DD = root.DD || {});
-/* ลายมือ: แต่ละเส้นมีทางเลือก [ชื่อ, เส้น SVG บนภาพมือ, คำทำนาย] (มือ viewBox 320×420 นิ้วโป้งอยู่ซ้าย) */
+/* palm: each line has choices [name, SVG path on the hand, reading] (hand viewBox 320x420, thumb on the left) */
 DD.PALM = [
- { id:'heart', n:'เส้นใจ', where:'เส้นบนสุด ใต้โคนนิ้ว เริ่มจากฝั่งนิ้วก้อย', about:'ความรัก อารมณ์ วิธีผูกพัน', o:[
-  ['โค้งยาวถึงใต้นิ้วชี้','M246 232C205 246 150 240 118 204','รักแบบมีอุดมคติ เลือกมากแต่จริงใจ ให้เกียรติคนรักและคาดหวังมาตรฐานสูง ชีวิตรักดีเมื่อยอมรับว่าไม่มีใครสมบูรณ์'],
-  ['โค้งขึ้นระหว่างนิ้วชี้กับนิ้วกลาง','M246 232C214 246 170 238 143 202','สมดุลระหว่างหัวใจกับเหตุผล อบอุ่น รักยืนยาว เป็นลักษณะที่ตำรายกให้ดีที่สุด'],
-  ['สั้นจบใต้นิ้วกลาง','M246 232C224 243 194 238 170 220','แสดงออกทางกายมากกว่าคำพูด ต้องการความชัดเจน ไม่ชอบเรื่องยืดเยื้อ'],
-  ['เกือบตรง ไม่โค้ง','M246 230C200 232 160 230 120 226','เก็บความรู้สึก คิดก่อนรัก คนรอบข้างมองว่านิ่ง ทั้งที่ข้างในรู้สึกมาก ลองบอกความต้องการออกมา'],
-  ['ขาดเป็นช่วงหรือเป็นโซ่','M246 232C232 240 220 242 208 242M198 241C184 239 172 234 162 227M153 220C146 214 140 208 136 202','ผ่านความผิดหวังหรือมีอารมณ์ขึ้นลง ทำให้เข้าใจคนอื่นลึกขึ้น ความรักรอบหลังมักดีกว่ารอบแรก']]},
- { id:'head', n:'เส้นสมอง', where:'เส้นกลางฝ่ามือ เริ่มระหว่างนิ้วโป้งกับนิ้วชี้', about:'วิธีคิด การเรียนรู้ การตัดสินใจ', o:[
-  ['ยาวตรงข้ามฝ่ามือ','M96 246C140 252 190 262 240 272','คิดเป็นระบบ ใช้เหตุผล เหมาะกับธุรกิจ วิทยาศาสตร์ และการวางแผน'],
-  ['โค้งลงไปทางข้อมือ','M96 246C140 252 190 274 222 314','จินตนาการสูง เหมาะกับงานศิลปะ การเขียน และการออกแบบ ระวังคิดมากจนเศร้า'],
-  ['สั้น จบกลางฝ่ามือ','M96 246C120 249 142 254 164 260','คิดเร็ว ตัดสินใจไว เน้นลงมือทำ ไม่ได้แปลว่าฉลาดน้อยอย่างที่มักเข้าใจกัน'],
-  ['ปลายแยกเป็นสองแฉก','M96 246C140 252 170 260 196 268M196 268C212 272 224 274 238 276M196 268C210 280 218 292 224 306','มองได้สองมุม เหมาะกับนักเขียน นักกฎหมาย หรือคนทำหลายอาชีพ'],
-  ['แยกจากเส้นชีวิตตั้งแต่ต้น','M98 230C140 240 190 256 238 270','รักอิสระตั้งแต่เด็ก กล้าตัดสินใจเอง บางครั้งใจร้อน']]},
- { id:'life', n:'เส้นชีวิต', where:'เส้นโค้งรอบโคนนิ้วโป้ง', about:'พลังกาย วิถีชีวิต การเปลี่ยนแปลง ไม่ได้บอกอายุขัย', o:[
-  ['โค้งกว้าง ลึก ชัด','M96 246C142 256 172 306 158 384','พลังชีวิตดี ฟื้นตัวเร็ว รักการใช้ชีวิต อบอุ่นกับครอบครัว'],
-  ['ชิดนิ้วโป้ง แคบ','M96 246C124 262 136 312 124 378','ประหยัดพลัง ต้องพักให้พอ เลือกใช้แรงกับเรื่องที่สำคัญจริง'],
-  ['สั้น','M96 246C132 254 152 282 154 314','ไม่ได้หมายถึงอายุสั้น แต่หมายถึงพึ่งตัวเองเร็วและชีวิตเปลี่ยนทิศชัดเจน'],
-  ['ขาดแล้วต่อใหม่','M96 246C130 254 150 278 155 306M166 298C172 326 168 356 160 384','มีจุดเปลี่ยนใหญ่ เช่น ย้ายถิ่น เปลี่ยนอาชีพ หรือฟื้นจากเรื่องหนัก แล้วเริ่มใหม่ได้ดี'],
-  ['มีเส้นคู่ขนานด้านใน','M96 246C142 256 172 306 158 384M92 268C122 280 142 318 134 376','เรียกว่าเส้นเทพรักษา มีคนหรือสิ่งดีคอยคุ้มครอง พลังสำรองสูง']]},
- { id:'fate', n:'เส้นวาสนา', where:'เส้นตั้งจากข้อมือขึ้นไปหานิ้วกลาง', about:'อาชีพ ความมั่นคง เส้นทางที่เลือก', o:[
-  ['ชัด ยาวถึงใต้นิ้วกลาง','M176 388C172 330 168 270 168 214','เป้าหมายชัดตั้งแต่อายุน้อย อาชีพมั่นคง มีแรงผลักดันสม่ำเสมอ'],
-  ['เริ่มกลางฝ่ามือ','M172 300C170 270 168 244 168 214','สำเร็จช้ากว่าคนอื่นแต่เป็นความสำเร็จที่สร้างเอง มักชัดเจนหลังอายุสามสิบห้า'],
-  ['เริ่มจากเส้นชีวิต','M150 346C156 306 164 262 168 214','ครอบครัวมีส่วนผลักดัน หรือใช้ความพยายามของตัวเองล้วน ๆ'],
-  ['ขาดเป็นช่วง','M176 388C174 360 172 342 171 326M178 314C176 292 174 278 173 266M166 254C167 238 168 226 168 214','เปลี่ยนงานหรือสายอาชีพหลายครั้ง แต่ละครั้งพาไปใกล้สิ่งที่ใช่กว่าเดิม'],
-  ['ไม่มีหรือจางมาก','','อิสระ ไม่ยึดติดเส้นทางเดียว ชีวิตถูกกำหนดด้วยการเลือกของคุณมากกว่าโชคชะตา']]},
- { id:'sun', n:'เส้นสำเร็จ', where:'เส้นตั้งใต้นิ้วนาง', about:'ชื่อเสียง ความสุขในงาน', o:[
-  ['ยาว ชัด','M206 330C208 290 208 250 206 212','มีชื่อเสียงหรือความสุขจากสิ่งที่ทำ ได้รับการยอมรับ เสน่ห์ในที่สาธารณะ'],
-  ['สั้นใต้นิ้วนาง','M206 244C207 232 207 222 206 212','ความสำเร็จและความสบายใจมาช่วงหลังของชีวิต'],
-  ['หลายเส้นเล็ก','M198 242C199 230 199 222 198 212M206 244C207 232 207 222 206 212M215 242C215 230 215 222 214 212','ความสนใจหลากหลาย มีพรสวรรค์หลายทาง ต้องเลือกให้ลึกสักหนึ่งอย่าง'],
-  ['ไม่มี','','ไม่ได้แปลว่าไม่สำเร็จ แต่ให้ค่ากับความสงบมากกว่าชื่อเสียง']]}
+ { id:'heart', n:'Heart line', where:'The top line below the fingers, starting from the little-finger side', about:'love, emotion, how you attach', o:[
+  ['Long curve ending under the index finger','M246 232C205 246 150 240 118 204','You love with ideals: choosy but sincere. You respect your partner and expect high standards. Love goes well once you accept that no one is perfect.'],
+  ['Curves up between index and middle fingers','M246 232C214 246 170 238 143 202','Heart and reason in balance, warm, lasting love. The texts rate this the best shape.'],
+  ['Short, ending under the middle finger','M246 232C224 243 194 238 170 220','You express yourself physically more than in words. You need clarity and dislike things dragging on.'],
+  ['Nearly straight','M246 230C200 232 160 230 120 226','You keep feelings in and think before you love. People see you as calm while you feel a great deal. Try saying what you need.'],
+  ['Broken or chained','M246 232C232 240 220 242 208 242M198 241C184 239 172 234 162 227M153 220C146 214 140 208 136 202','You have known disappointment or ups and downs, which helps you understand others. Later love is usually better than the first.']]},
+ { id:'head', n:'Head line', where:'The middle line, starting between thumb and index finger', about:'thinking, learning, deciding', o:[
+  ['Long and straight across the palm','M96 246C140 252 190 262 240 272','You think in systems and use reason. Suited to business, science and planning.'],
+  ['Curves down towards the wrist','M96 246C140 252 190 274 222 314','Highly imaginative. Suited to art, writing and design. Beware of thinking yourself into sadness.'],
+  ['Short, ending mid-palm','M96 246C120 249 142 254 164 260','You think and decide fast and focus on doing. It does not mean less intelligent, as many people believe.'],
+  ['Forked at the end','M96 246C140 252 170 260 196 268M196 268C212 272 224 274 238 276M196 268C210 280 218 292 224 306','You see two sides. Suited to writers, lawyers, or people with several careers.'],
+  ['Separate from the life line at the start','M98 230C140 240 190 256 238 270','Independent since childhood, making your own decisions, sometimes impatient']]},
+ { id:'life', n:'Life line', where:'The curve around the base of the thumb', about:'physical energy, lifestyle, change. It does not show lifespan.', o:[
+  ['Wide, deep and clear','M96 246C142 256 172 306 158 384','Good vitality, fast recovery, love of life, warmth with family'],
+  ['Close to the thumb, narrow','M96 246C124 262 136 312 124 378','You conserve energy and need enough rest. Spend it on what truly matters.'],
+  ['Short','M96 246C132 254 152 282 154 314','It does not mean a short life. It means early independence and clear changes of direction.'],
+  ['Broken, then restarting','M96 246C130 254 150 278 155 306M166 298C172 326 168 356 160 384','A major turning point such as moving, changing career or recovering from something heavy, followed by a good restart'],
+  ['A parallel line inside','M96 246C142 256 172 306 158 384M92 268C122 280 142 318 134 376','Known as the guardian line. Someone or something good protects you, with high reserves of energy.']]},
+ { id:'fate', n:'Fate line', where:'The vertical line from the wrist towards the middle finger', about:'career, stability, the path you choose', o:[
+  ['Clear and long, reaching under the middle finger','M176 388C172 330 168 270 168 214','Clear goals from a young age, a stable career, steady drive'],
+  ['Starts mid-palm','M172 300C170 270 168 244 168 214','Success comes later than for others but is self-made, usually clear after thirty-five'],
+  ['Starts from the life line','M150 346C156 306 164 262 168 214','Pushed on by family, or achieved purely by your own effort'],
+  ['Broken in places','M176 388C174 360 172 342 171 326M178 314C176 292 174 278 173 266M166 254C167 238 168 226 168 214','You change jobs or fields several times, each one closer to what fits'],
+  ['Absent or very faint','','Free, not tied to one path. Your choices shape your life more than fate does.']]},
+ { id:'sun', n:'Success line', where:'The vertical line under the ring finger', about:'reputation, happiness in work', o:[
+  ['Long and clear','M206 330C208 290 208 250 206 212','Fame or happiness from what you do, recognition, public charm'],
+  ['Short, under the ring finger','M206 244C207 232 207 222 206 212','Success and ease come in the later part of life'],
+  ['Many small lines','M198 242C199 230 199 222 198 212M206 244C207 232 207 222 206 212M215 242C215 230 215 222 214 212','Many interests and talents. Choose one to take deep.'],
+  ['Absent','','It does not mean failure. You value peace over fame.']]}
 ];
 DD.HANDS = [
- ['มือดิน','ฝ่ามือสี่เหลี่ยม นิ้วสั้น','มั่นคง ชอบลงมือทำ ซื่อตรง รักธรรมชาติและกิจวัตร เหมาะกับงานฝีมือ เกษตร ก่อสร้าง'],
- ['มือลม','ฝ่ามือสี่เหลี่ยม นิ้วยาว','ช่างคิด ช่างคุย อยากรู้อยากเห็น เหมาะกับงานสื่อสาร สอน และเทคโนโลยี'],
- ['มือน้ำ','ฝ่ามือยาว นิ้วยาว','อ่อนไหว มีจินตนาการ เข้าใจคน เหมาะกับศิลปะ การเยียวยา และงานดูแล'],
- ['มือไฟ','ฝ่ามือยาว นิ้วสั้น','กระตือรือร้น กล้า เป็นผู้นำ เบื่อง่าย เหมาะกับงานขาย ธุรกิจ และการแสดง']
+ ['Earth hand','Square palm, short fingers','Steady, hands-on, honest, fond of nature and routine. Suited to crafts, farming, construction.'],
+ ['Air hand','Square palm, long fingers','Thoughtful, talkative, curious. Suited to communication, teaching and technology.'],
+ ['Water hand','Long palm, long fingers','Sensitive, imaginative, understanding. Suited to art, healing and care.'],
+ ['Fire hand','Long palm, short fingers','Enthusiastic, brave, a leader, easily bored. Suited to sales, business and performing.']
 ];
 
-/* ไฝบนใบหน้า [ชื่อตำแหน่ง, x, y (viewBox 300×380), คะแนน, คำทำนาย] ซ้าย-ขวานับตามเจ้าของใบหน้า */
+/* moles on the face [place, x, y (viewBox 300x380), score, reading]; left and right are the owner's */
 DD.MOLES = [
- ['กลางหน้าผาก',150,78,1,'สติปัญญาดี มีบุคลิกผู้นำ แต่มักขัดกับผู้ใหญ่ในวัยเยาว์ สำเร็จด้วยตัวเอง'],
- ['หน้าผากซ้าย',198,86,1,'คิดเก่ง วางแผนดี มีโอกาสเดินทางหรือทำงานไกลบ้าน'],
- ['หน้าผากขวา',102,86,1,'โชคด้านการงาน มีผู้ใหญ่สนับสนุน ฐานะดีขึ้นหลังวัยสามสิบ'],
- ['หว่างคิ้ว',150,126,1,'ใจแข็งแรง มีวาสนาแต่ต้องผ่านการทดสอบ ควรคุมความดื้อ'],
- ['คิ้วซ้าย',192,122,1,'มีทรัพย์ซ่อน หากไฝอยู่ในขนคิ้วตำราถือว่าดีมาก'],
- ['คิ้วขวา',108,122,1,'พี่น้องเพื่อนฝูงช่วยเหลือ ได้คู่ที่ส่งเสริมกัน'],
- ['ใต้ตาซ้าย',190,170,-1,'อ่อนไหว ร้องไห้ง่าย ห่วงคนในครอบครัวมาก'],
- ['ใต้ตาขวา',110,170,-1,'ใจอ่อนกับความรัก ต้องเลือกคนที่เห็นค่า'],
- ['หางตาซ้าย',222,152,0,'มีเสน่ห์กับเพศตรงข้าม ต้องวางตัวให้ชัดเจน'],
- ['หางตาขวา',78,152,0,'คู่ครองมีบทบาทสูงในชีวิต การเดินทางนำโชค'],
- ['สันจมูก',150,178,-1,'ชีวิตขึ้นลงช่วงวัยกลางคน ต้องดูแลสุขภาพและการเงิน'],
- ['ปลายจมูก',150,206,0,'เสน่ห์แรง เงินเข้าเก่งและออกเก่ง ควรมีคนช่วยเก็บ'],
- ['ปีกจมูกซ้าย',168,208,-1,'เงินรั่วจากเรื่องเล็ก ทำบัญชีแล้วจะดีขึ้น'],
- ['ปีกจมูกขวา',132,208,-1,'ใช้จ่ายเพื่อคนอื่นมาก ตั้งวงเงินให้ชัด'],
- ['โหนกแก้มซ้าย',214,196,1,'มีอำนาจในตัว ได้รับความเคารพ ระวังคนอิจฉา'],
- ['โหนกแก้มขวา',86,196,1,'กล้าตัดสินใจ เหมาะกับงานบริหาร'],
- ['แก้มซ้าย',204,238,1,'มีเสน่ห์ เข้าสังคมเก่ง ครอบครัวอบอุ่น'],
- ['แก้มขวา',96,238,1,'มีมิตรมาก ลาภปาก อยู่ที่ไหนก็มีคนเอ็นดู'],
- ['เหนือริมฝีปาก',164,238,2,'มีกินมีใช้ พูดจามีเสน่ห์ ตำราไทยถือเป็นไฝแห่งโภคทรัพย์'],
- ['ริมฝีปาก',142,254,1,'ช่างพูด ช่างกิน มีเสน่ห์ทางคำพูด ใช้เสียงหาเลี้ยงชีพได้ดี'],
- ['มุมปาก',182,254,0,'เสน่ห์ปลายจวัก ระวังเรื่องที่พูดถูกนำไปขยาย'],
- ['คาง',150,292,2,'ปลายชีวิตมั่นคง มีบ้านและที่ดิน บริวารดี'],
- ['กรามซ้าย',206,276,0,'อดทน ย้ายที่อยู่บ่อยช่วงต้นแล้วมั่นคงช่วงปลาย'],
- ['กรามขวา',94,276,0,'จริงจังกับงาน หาเงินด้วยความพยายาม'],
- ['ใบหู',240,184,2,'ฉลาด มีบุญเก่า ผู้ใหญ่เมตตา อายุยืน']
+ ['Centre of forehead',150,78,1,'Intelligent, with a leader\'s manner, but often at odds with elders in youth. Self-made success.'],
+ ['Left forehead',198,86,1,'A good thinker and planner, with chances to travel or work far from home'],
+ ['Right forehead',102,86,1,'Luck at work and support from seniors. Better off after thirty.'],
+ ['Between the eyebrows',150,126,1,'Strong-willed and fortunate, but tested first. Control your stubbornness.'],
+ ['Left eyebrow',192,122,1,'Hidden wealth. The texts consider a mole inside the brow very good.'],
+ ['Right eyebrow',108,122,1,'Siblings and friends help. A partner who supports you.'],
+ ['Under left eye',190,170,-1,'Sensitive, cries easily, worries a lot about family'],
+ ['Under right eye',110,170,-1,'Soft-hearted in love. Choose someone who values you.'],
+ ['Outer left eye',222,152,0,'Attractive to others. Keep your boundaries clear.'],
+ ['Outer right eye',78,152,0,'Your spouse plays a large role in life. Travel brings luck.'],
+ ['Bridge of nose',150,178,-1,'Ups and downs in middle age. Look after health and money.'],
+ ['Tip of nose',150,206,0,'Strong charm. Money comes in well and goes out well. Have someone help you save.'],
+ ['Left nostril',168,208,-1,'Money leaks through small things. Keeping accounts helps.'],
+ ['Right nostril',132,208,-1,'You spend a lot on others. Set a clear limit.'],
+ ['Left cheekbone',214,196,1,'Natural authority and respect. Beware of envy.'],
+ ['Right cheekbone',86,196,1,'Decisive. Suited to management.'],
+ ['Left cheek',204,238,1,'Charming, sociable, a warm family'],
+ ['Right cheek',96,238,1,'Many friends, luck with food, and people fond of you everywhere'],
+ ['Above the lip',164,238,2,'Never short of food or money, charming in speech. Thai texts call this the mole of wealth.'],
+ ['Lip',142,254,1,'Talkative, loves food, charming in words. Your voice can earn your living.'],
+ ['Corner of mouth',182,254,0,'A good cook\'s charm. Beware of your words being repeated and stretched.'],
+ ['Chin',150,292,2,'A secure later life with house and land, and good people around you'],
+ ['Left jaw',206,276,0,'Patient. Many moves early, settled later.'],
+ ['Right jaw',94,276,0,'Serious about work. You earn through effort.'],
+ ['Ear',240,184,2,'Clever, blessed by old merit, loved by elders, long-lived']
 ];
-DD.BODY_MOLES = [['ลำคอ','พูดแล้วคนฟัง มีเสน่ห์ด้านหน้าเป็นลาภ ด้านหลังเป็นภาระ'],['ไหล่','รับผิดชอบสูง แบกเรื่องคนอื่น แต่ได้เป็นใหญ่'],['หน้าอก','ใจกว้าง รักจริง มีคู่ที่ภักดี'],['แผ่นหลัง','มีคนหนุนหลัง และมีคนพูดลับหลังพอกัน'],['แขน','ขยัน หาเงินด้วยสองมือ'],['ฝ่ามือ','มือเก็บเงิน จับอะไรเป็นเงินเป็นทอง'],['หน้าท้อง','มีกินไม่ขาด รักความสบาย'],['สะโพก','มีเสน่ห์ ลูกหลานดี'],['ต้นขา','เดินทางเพราะความรัก หรือได้คู่ต่างถิ่น'],['เข่า','ต้องอดทน แต่ก้าวหน้า'],['ฝ่าเท้า','เท้านำทาง ได้ดีไกลบ้าน']];
+DD.BODY_MOLES = [['Neck','People listen when you speak. On the front it means gains, on the back it means burdens.'],['Shoulder','Highly responsible. You carry others, but rise high.'],['Chest','Generous, truly loving, with a loyal partner'],['Back','People back you up, and just as many talk behind your back'],['Arm','Hardworking. You earn with your own two hands.'],['Palm of the hand','A hand that keeps money. What you touch turns to gold.'],['Belly','Never short of food, fond of comfort'],['Hip','Charming, with good children'],['Thigh','You travel for love, or find a partner from elsewhere'],['Knee','You need patience, but you progress'],['Sole of foot','Your feet lead you. You do well far from home.']];
 
-/* 12 นักษัตร */
+/* 12 zodiac animals */
 DD.ANIMALS = [
- { n:'ชวด', a:'หนู', el:'น้ำ', self:'ไหวพริบดี หาช่องทางเก่ง ประหยัดกับตัวเองแต่ใจดีกับคนรัก จำรายละเอียดแม่น ปรับตัวได้ทุกที่ บางครั้งกังวลล่วงหน้ามากเกินไป', love:'รักครอบครัว ช่างเอาใจ แต่ขี้ระแวงเมื่อไม่ได้รับข้อมูล', work:'ค้าขาย บัญชี วิเคราะห์ งานเขียน', money:'หาและเก็บเก่ง ระวังโลภเพราะเห็นกำไรเร็ว' },
- { n:'ฉลู', a:'วัว', el:'ดิน', self:'อดทน ซื่อสัตย์ พูดน้อยทำมาก วางแผนยาวและไม่ชอบทางลัด เมื่อเชื่ออะไรแล้วเปลี่ยนยาก เป็นคนที่ทุกทีมอยากมี', love:'รักช้า รักยาว ไม่หวานแต่อยู่ข้างเสมอ', work:'เกษตร วิศวกรรม การเงิน ราชการ', money:'มั่งคั่งจากการสะสม เหมาะกับที่ดิน' },
- { n:'ขาล', a:'เสือ', el:'ไม้', self:'กล้าหาญ มีเสน่ห์ รักความยุติธรรม ชอบเป็นหัวหน้าและเกลียดการถูกบังคับ ชีวิตมีขึ้นลงแบบน่าตื่นเต้น', love:'รักแรงและจริงใจ ต้องการคู่ที่เข้มแข็ง', work:'ผู้บริหาร ทหาร ผู้ประกอบการ นักแสดง', money:'กล้าได้กล้าเสีย ต้องมีคนช่วยเบรก' },
- { n:'เถาะ', a:'กระต่าย', el:'ไม้', self:'สุภาพ ละเอียด มีรสนิยม เลี่ยงความขัดแย้ง ฉลาดแบบเงียบ ๆ และเลือกเวลาถูก', love:'อ่อนโยน ต้องการความปลอดภัยทางใจ', work:'ศิลปะ การทูต ความงาม กฎหมาย', money:'ระมัดระวัง ได้เงินจากเครือข่าย' },
- { n:'มะโรง', a:'งูใหญ่', el:'ดิน', self:'มีบารมี ทะเยอทะยาน คิดใหญ่ มั่นใจและดึงดูดผู้คน มาตรฐานสูงทั้งกับตัวเองและคนอื่น', love:'ต้องการความชื่นชม รักใครปกป้องสุดตัว', work:'ผู้นำองค์กร ธุรกิจใหญ่ การเมือง สื่อ', money:'โชคก้อนใหญ่ แต่ใช้ใหญ่เช่นกัน' },
- { n:'มะเส็ง', a:'งูเล็ก', el:'ไฟ', self:'ลึกซึ้ง สุขุม มีเสน่ห์ลึกลับ อ่านคนขาดและวางแผนเก่ง ไม่ค่อยบอกความคิดกับใคร', love:'รักลึก หวงเงียบ ต้องการความซื่อสัตย์', work:'วิจัย การเงิน จิตวิทยา ศิลปะ', money:'สัญชาตญาณการลงทุนดี' },
- { n:'มะเมีย', a:'ม้า', el:'ไฟ', self:'ร่าเริง รักอิสระ มีพลังล้น พูดเก่ง ทำอะไรเร็ว เบื่อง่ายเมื่อถูกผูกไว้กับที่', love:'หลงรักง่าย ต้องการคู่ที่วิ่งไปด้วยกัน', work:'ขาย ท่องเที่ยว กีฬา บันเทิง', money:'เข้าไวออกไว ออมอัตโนมัติช่วยได้' },
- { n:'มะแม', a:'แพะ', el:'ดิน', self:'อ่อนโยน มีศิลปะ เห็นใจคน รักความสงบและความงาม บางครั้งพึ่งคนอื่นมากไปหรือลังเล', love:'โรแมนติก ต้องการการดูแล', work:'ออกแบบ งานฝีมือ การศึกษา การดูแล', money:'มีคนช่วยเสมอ ควรวางแผนเอง' },
- { n:'วอก', a:'ลิง', el:'ทอง', self:'ฉลาด ขี้เล่น แก้ปัญหาเก่ง เรียนรู้ไว ชอบความท้าทาย ต้องระวังความฉลาดที่กลายเป็นลูกเล่น', love:'สนุก แต่ต้องพิสูจน์ความจริงจัง', work:'เทคโนโลยี ธุรกิจ สื่อ การตลาด', money:'หาทางรวยได้หลายวิธี กระจายความเสี่ยงด้วย' },
- { n:'ระกา', a:'ไก่', el:'ทอง', self:'ตรงเวลา ละเอียด พูดตรง แต่งตัวดี มั่นใจและขยัน คำวิจารณ์ของคุณถูกแต่บางครั้งแรง', love:'ซื่อสัตย์ แสดงออกด้วยการจัดการทุกอย่างให้', work:'บริหาร ความงาม บรรณาธิการ ทหาร', money:'วางแผนเก่ง จ่ายกับภาพลักษณ์' },
- { n:'จอ', a:'หมา', el:'ดิน', self:'ซื่อสัตย์ ยุติธรรม ปกป้องคนอ่อนแอ เป็นเพื่อนที่ไว้ใจได้ที่สุด แต่กังวลและมองแง่ร้ายได้ง่าย', love:'ภักดี ต้องการความจริงใจกลับคืน', work:'กฎหมาย แพทย์ งานสังคม ความปลอดภัย', money:'พอเพียง มั่นคง ไม่ชอบเสี่ยง' },
- { n:'กุน', a:'หมู', el:'น้ำ', self:'ใจดี จริงใจ รักความสุข เอื้อเฟื้อ มองโลกในแง่ดีและไม่คิดเล็กคิดน้อย ระวังถูกเอาเปรียบ', love:'ให้เต็มที่ รักบ้าน รักการกินด้วยกัน', work:'อาหาร บริการ การกุศล บันเทิง', money:'มีลาภปาก มีเงินใช้ แต่ให้ยืมบ่อย' }
+ { n:'Rat', a:'Rat', el:'Water', self:'Quick-witted and good at finding openings. Thrifty with yourself, generous with loved ones. You remember details and adapt anywhere, but sometimes worry too far ahead.', love:'Loves family, attentive, but suspicious when left in the dark', work:'Trade, accounting, analysis, writing', money:'Good at earning and saving. Beware of greed when profit comes fast.' },
+ { n:'Ox', a:'Ox', el:'Earth', self:'Patient, honest, few words and much work. You plan long and dislike shortcuts. Once you believe something, you rarely change. Every team wants you.', love:'Slow and lasting in love. Not sweet, but always there.', work:'Farming, engineering, finance, public service', money:'Wealth through accumulation. Suited to land.' },
+ { n:'Tiger', a:'Tiger', el:'Wood', self:'Brave, charismatic, fair. You like to lead and hate being forced. Life has thrilling ups and downs.', love:'Loves hard and sincerely. Needs a strong partner.', work:'Executive, military, entrepreneur, actor', money:'Bold with money. Have someone apply the brakes.' },
+ { n:'Rabbit', a:'Rabbit', el:'Wood', self:'Polite, careful, tasteful, avoids conflict. Quietly clever, with good timing.', love:'Gentle. Needs emotional safety.', work:'Art, diplomacy, beauty, law', money:'Careful. Money comes through networks.' },
+ { n:'Dragon', a:'Dragon', el:'Earth', self:'Commanding, ambitious, big-thinking, confident and magnetic. High standards for yourself and others.', love:'Needs admiration. Protects loved ones completely.', work:'Corporate leadership, big business, politics, media', money:'Large luck, equally large spending' },
+ { n:'Snake', a:'Snake', el:'Fire', self:'Deep, composed, mysteriously charming. You read people and plan well, and rarely share your thoughts.', love:'Loves deeply, guards silently. Needs faithfulness.', work:'Research, finance, psychology, art', money:'Good instincts for investment' },
+ { n:'Horse', a:'Horse', el:'Fire', self:'Cheerful, free, overflowing with energy. Good talker, quick at everything, bored when tied down.', love:'Falls in love easily. Needs a partner who runs alongside.', work:'Sales, travel, sport, entertainment', money:'Money in fast, out fast. Automatic saving helps.' },
+ { n:'Goat', a:'Goat', el:'Earth', self:'Gentle, artistic, compassionate, fond of peace and beauty. Sometimes too dependent or hesitant.', love:'Romantic. Needs to be cared for.', work:'Design, crafts, education, care', money:'Someone always helps. Plan for yourself too.' },
+ { n:'Monkey', a:'Monkey', el:'Metal', self:'Clever, playful, good at problems, quick to learn, fond of challenge. Beware of cleverness turning into tricks.', love:'Fun, but must prove they are serious', work:'Technology, business, media, marketing', money:'Finds many ways to get rich. Spread the risk.' },
+ { n:'Rooster', a:'Rooster', el:'Metal', self:'Punctual, precise, blunt, well dressed, confident and hardworking. Your criticism is right but sometimes harsh.', love:'Faithful. Shows love by organising everything.', work:'Management, beauty, editing, military', money:'A good planner who spends on image' },
+ { n:'Dog', a:'Dog', el:'Earth', self:'Loyal, fair, protects the weak. The most trustworthy friend, but prone to worry and pessimism.', love:'Devoted. Needs sincerity in return.', work:'Law, medicine, social work, security', money:'Content and steady. Dislikes risk.' },
+ { n:'Pig', a:'Pig', el:'Water', self:'Kind, sincere, fun-loving, generous, optimistic, never petty. Beware of being taken advantage of.', love:'Gives fully. Loves home and eating together.', work:'Food, service, charity, entertainment', money:'Lucky with food and money, but lends too often' }
 ];
 DD.YEAR_LINKS = {
- chong:['ชงตรง','ปีปะทะโดยตรง มีการเปลี่ยนแปลงใหญ่เรื่องงาน ที่อยู่ หรือความสัมพันธ์ วางแผนล่วงหน้า ทำประกัน ตรวจสุขภาพ และเลี่ยงการตัดสินใจแบบหุนหัน',-3],
- kak:['คัก (ปีเดียวกัน)','ปีนักษัตรของตัวเอง มีแรงกดดันและเรื่องให้ทบทวนตัวตน เหมาะกับปรับตัว ไม่เหมาะกับการปะทะ',-1],
- heng:['เฮ้ง (เบียดเบียน)','ระวังเรื่องสัญญา คดีความ และคำพูดที่ทำให้เข้าใจผิด',-1],
- po:['ผั่ว (แตกหัก)','แผนอาจสะดุดหรือความสัมพันธ์ร้าว สำรองทางเลือกไว้เสมอ',-1],
- hai:['ไห่ (ให้ร้าย)','ระวังคนใกล้ตัวและสุขภาพ เลือกไว้ใจอย่างมีสติ',-1],
- samhap:['ซาฮะ (สามสมพงษ์)','ปีที่ส่งเสริมกันสูง มีคนช่วย งานและความรักไหลลื่น',3],
- lakhap:['ลักฮะ (คู่สมพงษ์)','ปีคู่มิตร มีผู้อุปถัมภ์และข่าวมงคล',2]
+ chong:['Direct clash (Chong)','A year of head-on collision, with major change in work, home or relationships. Plan ahead, take insurance, get a check-up, and avoid rash decisions.',-3],
+ kak:['Own year (Ke)','Your own animal\'s year, with pressure and self-review. Good for adjusting, not for confrontation.',-1],
+ heng:['Punishment (Heng)','Beware of contracts, lawsuits, and words that cause misunderstanding',-1],
+ po:['Break (Po)','Plans may stumble or relationships crack. Always have an alternative.',-1],
+ hai:['Harm (Hai)','Watch those close to you and your health. Trust with care.',-1],
+ samhap:['Three Harmony','A highly supportive year with helpers. Work and love flow.',3],
+ lakhap:['Six Harmony','A friendly year with patrons and happy news',2]
 };
 
-/* กิจกรรมสำหรับหาฤกษ์: good/bad = ลำดับกลุ่มฤกษ์ 0–8, avoid = วันในสัปดาห์ */
+/* activities for choosing a day: good/bad = auspice groups 0-8, avoid = weekdays */
 DD.ACTS = [
- { id:'wedding', n:'แต่งงาน หมั้นหมาย', good:[1,3,5,7], bad:[2,6], avoid:[3], why:'คนโบราณเลี่ยงแต่งงานวันพุธ', moon:1 },
- { id:'house', n:'ขึ้นบ้านใหม่ ย้ายบ้าน', good:[1,3,7], bad:[2,6], avoid:[6], why:'ตำราห้ามขึ้นบ้านใหม่วันเสาร์', moon:1 },
- { id:'shop', n:'เปิดร้าน เปิดกิจการ', good:[1,3,4,7], bad:[2,6], avoid:[], moon:1 },
- { id:'car', n:'ออกรถใหม่', good:[1,3,7], bad:[2,6], avoid:[], moon:1 },
- { id:'sign', n:'เซ็นสัญญา ซื้อที่ดิน', good:[1,3,7], bad:[2,6], avoid:[], moon:1 },
- { id:'job', n:'สมัครงาน เข้าพบผู้ใหญ่', good:[0,3,7], bad:[2,6], avoid:[], moon:0 },
- { id:'travel', n:'เดินทางไกล', good:[3,4,7], bad:[2,6], avoid:[], moon:0 },
- { id:'hair', n:'ตัดผม เปลี่ยนลุค', good:[4,5,7], bad:[6], avoid:[3], why:'คนไทยถือไม่ตัดผมวันพุธ', moon:0 },
- { id:'merit', n:'บวช ทำบุญ ไหว้ครู', good:[1,7,8], bad:[2,6], avoid:[], moon:0 },
- { id:'cut', n:'เลิกนิสัย ตัดขาด ฟ้องร้อง', good:[2,6], bad:[1,5], avoid:[], moon:-1 }
+ { id:'wedding', n:'Marriage, engagement', good:[1,3,5,7], bad:[2,6], avoid:[3], why:'Tradition avoids marrying on a Wednesday', moon:1 },
+ { id:'house', n:'Housewarming, moving', good:[1,3,7], bad:[2,6], avoid:[6], why:'The texts forbid moving into a new home on a Saturday', moon:1 },
+ { id:'shop', n:'Opening a shop or business', good:[1,3,4,7], bad:[2,6], avoid:[], moon:1 },
+ { id:'car', n:'Collecting a new car', good:[1,3,7], bad:[2,6], avoid:[], moon:1 },
+ { id:'sign', n:'Signing contracts, buying land', good:[1,3,7], bad:[2,6], avoid:[], moon:1 },
+ { id:'job', n:'Job applications, meeting superiors', good:[0,3,7], bad:[2,6], avoid:[], moon:0 },
+ { id:'travel', n:'Long journey', good:[3,4,7], bad:[2,6], avoid:[], moon:0 },
+ { id:'hair', n:'Haircut, new look', good:[4,5,7], bad:[6], avoid:[3], why:'Thais traditionally do not cut hair on Wednesdays', moon:0 },
+ { id:'merit', n:'Ordination, merit, honouring teachers', good:[1,7,8], bad:[2,6], avoid:[], moon:0 },
+ { id:'cut', n:'Quitting habits, cutting ties, lawsuits', good:[2,6], bad:[1,5], avoid:[], moon:-1 }
 ];
 if (typeof module !== 'undefined') module.exports = DD;
 })(typeof window !== 'undefined' ? window : globalThis);
