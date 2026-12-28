@@ -138,5 +138,5 @@ const mini = (id) => {
   };
   return `<svg viewBox="0 0 240 130" aria-hidden="true">${a[id]()}</svg>`;
 };
-DD.art = { wheel, moonDisc, moonIcon: (el, s = 72) => `<svg viewBox="0 0 100 100" width="${s}" aria-hidden="true">${moonDisc(50, 50, 48, el)}</svg>`, signIcon, cardArt, cardBack, hand, FACE, mini, star, petals };
+DD.art = { wheel, moonDisc, moonIcon: (el, s = 72) => `<svg viewBox="0 0 100 100" width="${s}" aria-hidden="true">${moonDisc(50, 50, 48, el)}</svg>`, signIcon, glyph, cardArt, cardBack, hand, FACE, mini, star, petals };
 })();

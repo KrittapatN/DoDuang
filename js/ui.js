@@ -83,6 +83,11 @@ function meLine() {
 }
 const head = (id, title, intro, me) => `<section class="band phead"><div class="txt"><h1>${title}</h1><p class="big">${intro}</p>${me ? meLine() : ''}</div><div class="art">${DD.art.mini(id)}</div></section>`;
 
+/* บางตำราจีนแยกชาย/หญิงเพื่อกำหนดทิศวัยจรและเลขกว้า */
+const sex = () => store.get('sex', getProfile().sample ? 'f' : null);
+const sexRow = () => `<div class="sexrow" role="group" aria-label="เพศตามตำรา"><span>ตำรานี้แยกสูตรตามเพศ</span>${[['f', 'หญิง'], ['m', 'ชาย']].map(([k, n]) => `<button type="button" class="chip" data-sex="${k}" aria-pressed="${sex() === k}">${n}</button>`).join('')}</div>`;
+const bindSex = (root) => $$('[data-sex]', root).forEach((b) => (b.onclick = () => { store.set('sex', b.dataset.sex); DD.render(true); const n = $(`[data-sex=${b.dataset.sex}]`); if (n) n.focus({ preventScroll: true }); }));
+const explain = (title, items, cls = 'pinkb') => `<section class="band ${cls} stackv gap24"><h2>${title}</h2><div class="expl">${items.map(([s, h, t]) => `<figure>${s}<figcaption><h3>${h}</h3><p>${t}</p></figcaption></figure>`).join('')}</div></section>`;
 let tt; function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว'); }
@@ -117,6 +122,6 @@ const tithiText = (t) => `${t.waxing ? 'ขึ้น' : 'แรม'} ${t.day} �
 /* สีเสื้อประจำวันตามทักษาของวันนั้น */
 function dayColors(wd) { const p = A.DAYPLANET[wd], at = (r) => A.TAKSA[(A.TAKSA.indexOf(p) + r) % 8]; return { power: at(2), money: at(3), help: at(6), bad: at(7) }; }
 
-DD.ui = { $, $$, esc, store, getProfile, thDate, dayDate, pad, hm, disc, bar, dateFields, readDate, readTime, profileForm, bindProfile, openProfile, meLine, head, toast, copy, saveNote, shareRow, bindShare, rnd, shuffle, keep, press, daily, TOPICS, tithiText, dayColors };
+DD.ui = { $, $$, esc, store, getProfile, thDate, dayDate, pad, hm, disc, bar, dateFields, readDate, readTime, profileForm, bindProfile, openProfile, meLine, head, toast, copy, saveNote, shareRow, bindShare, rnd, shuffle, keep, press, sex, sexRow, bindSex, explain, daily, TOPICS, tithiText, dayColors };
 DD.pages = {};
 })();
