@@ -1,0 +1,17 @@
+(function () {
+const DD = window.DD, A = DD.astro, U = DD.ui;
+const TILE = { today:['#c4202c','#fff'], chart:['#ffc2c6','#3a0a12'], birthday:['#ffc727','#3a0a12'], sign:['#8a1a2b','#fff'], tarot:['#5a0d1a','#fff'], siamsi:['#ffc2c6','#3a0a12'], numbers:['#ffc727','#3a0a12'], match:['#5a0d1a','#fff'], animal:['#ffdcdd','#3a0a12'], rerk:['#ffc2c6','#3a0a12'], dream:['#8a1a2b','#fff'], palm:['#ffc727','#3a0a12'], mole:['#ffc2c6','#3a0a12'], journal:['#5a0d1a','#fff'] };
+const ASK = { today:'วันนี้ควรทำอะไร รัก งาน เงินเป็นอย่างไร', chart:'พื้นดวงแท้จริงของคุณจากลัคนาและดาว', birthday:'สี เลข อักษร และช่วงชีวิตที่กำลังเดิน', sign:'รู้จักทั้งสิบสองราศี', tarot:'ถามเรื่องที่คาใจ เลือกไพ่ด้วยมือตัวเอง', siamsi:'เขย่ากระบอกขอคำตอบหนึ่งใบ', numbers:'เบอร์โทร ชื่อ และทะเบียนรถดีไหม', match:'เราสองคนเข้ากันแค่ไหน', animal:'ปีนี้ปีหน้าใครชง', rerk:'หาวันดีแต่งงาน ออกรถ เปิดร้าน', dream:'เมื่อคืนฝันว่าอะไร', palm:'อ่านเส้นบนฝ่ามือทีละเส้น', mole:'ไฝตรงนี้หมายถึงอะไร', journal:'กลับมาอ่านคำทำนายเดิม' };
+DD.pages.home = { title: 'หน้าแรก', html() {
+  const now = new Date(), t = A.today(), pos = A.positions(now), ti = A.tithi(A.utc(t)), p = U.getProfile(), d = U.daily(p, t), wd = A.weekday(t), col = U.dayColors(wd);
+  const cc = [['power', 'อำนาจและงาน'], ['money', 'เงินและเสน่ห์'], ['help', 'ผู้ใหญ่เมตตา'], ['bad', 'ควรเลี่ยง']];
+  return `<section class="band hero"><div class="dome">${DD.art.wheel({ pos, el: ti.el, deco: true, label: 'วงล้อราศีแสดงตำแหน่งดาวบนฟ้าขณะนี้' })}</div>
+  <div class="stackv"><h1>ดูดวงจาก<br>วันเกิดของคุณ</h1><p class="big">ครบ 13 ศาสตร์ในที่เดียว ตั้งแต่ผูกดวง ไพ่ทาโรต์ เซียมซี ถึงฤกษ์มงคล วงล้อนี้คือตำแหน่งดาวจริงขณะนี้</p></div>
+  ${U.profileForm('hf', true)}</section>
+  <section class="band deepb"><div class="two l" style="align-items:center"><div class="stackv"><h2>${U.dayDate(t)}</h2><p class="big">${d.M.h}</p><p>${d.r.day}</p><p class="soft">${p.sample ? 'ตัวอย่างจากวันเกิด 15 เม.ย. 2538 ใส่วันเกิดของคุณเพื่อดูดวงจริง' : `คำนวณจากจันทร์จรเข้าภพ${DD.HOUSES[d.house].n}ของคุณ`}</p><div class="row"><a class="btn yel" href="#today">อ่านดวงวันนี้แบบละเอียด</a></div></div>
+  <div class="f2 bars">${U.TOPICS.map((n, i) => U.bar(n, d.scores[i])).join('')}</div></div></section>
+  <section class="band stackv gap24"><h2>เลือกวิธีดูดวง</h2><div class="tools">${DD.MENU.map(([id, n]) => `<a href="#${id}" class="${['today', 'tarot'].includes(id) ? 'wide' : ''}" style="--tc:${TILE[id][0]};--ti:${TILE[id][1]}">${DD.art.mini(id)}<div><h3>${n}</h3><p>${ASK[id]}</p></div></a>`).join('')}</div></section>
+  <section class="band pinkb"><div class="two"><div class="stackv"><h2>สีเสื้อวัน${DD.DAYS[wd]}</h2><ul class="stackv">${cc.map(([k, l]) => `<li class="row"><span class="sw" style="background:${DD.PLANETS[col[k]].c}"></span><span><b>${l}</b> ${DD.PLANETS[col[k]].color}</span></li>`).join('')}</ul><p class="small soft">ตามทักษา: เดช ศรี มนตรี และกาลกิณีของวัน</p></div>
+  <div class="stackv"><h2>ฟ้าวันนี้</h2><div class="item">${DD.art.moonIcon(ti.el, 84)}<div><b class="big">${U.tithiText(ti)}</b><p>ดวงจันทร์สว่าง ${Math.round(ti.illum * 100)}% อยู่ราศี${DD.SIGNS[pos[2].sign].n} นักษัตร${DD.NAK[A.nakshatra(pos[2].lon)]}</p></div></div><p><b>${DD.RERK[A.nakshatra(pos[2].lon) % 9].n}</b> ${DD.RERK[A.nakshatra(pos[2].lon) % 9].t}</p><div class="row"><a class="btn" href="#rerk">ดูปฏิทินฤกษ์</a></div></div></div></section>`;
+}, mount() { U.bindProfile('hf', () => { location.hash = 'today'; }); } };
+})();
