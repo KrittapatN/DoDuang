@@ -3,7 +3,7 @@ const a = require('../js/astro.js');
 for (const f of ['core', 'days', 'numbers', 'tarot', 'siamsi', 'dreams', 'body']) require(`../js/data/${f}.js`);
 const D = globalThis.DD;
 
-test('จำนวนข้อมูลครบทุกศาสตร์', () => {
+test('every system has all its data', () => {
   assert.equal(D.CARDS.length, 78);
   assert.equal(new Set(D.CARDS.map((c) => c.en)).size, 78);
   assert.equal(D.SIAMSI.length, 28);
@@ -18,14 +18,14 @@ test('จำนวนข้อมูลครบทุกศาสตร์', ()
   for (const m of D.MOON) { assert.equal(m.t.length, 4); assert.equal(m.s.length, 4); }
 });
 
-test('อักษรไทยทุกตัวมีค่าเลขศาสตร์และอยู่ในทักษาเพียงกลุ่มเดียว', () => {
+test('every Thai letter has a value and sits in exactly one Thaksa group', () => {
   for (const c of 'กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ') {
     assert.ok(D.LETTER_VALUE[c], c);
     assert.equal(Object.keys(D.LETTERS).filter((k) => k !== '1' && D.LETTERS[k].includes(c)).length, 1, c);
   }
 });
 
-test('เลขศาสตร์', () => {
+test('numerology', () => {
   assert.equal(D.num.name('สมชาย').total, 23);
   assert.equal(D.num.digits('๐๘๑-234 5678'), '0812345678');
   assert.equal(D.num.life({ y: 1995, m: 4, d: 15 }), 7);
@@ -33,7 +33,7 @@ test('เลขศาสตร์', () => {
   for (let t = 10; t < 250; t++) assert.ok(D.num.read(t), String(t));
 });
 
-test('ผูกดวงได้ทั้งกรณีรู้และไม่รู้เวลาเกิด', () => {
+test('a chart works with and without a birth time', () => {
   const p = { y: 1995, m: 4, d: 15, lat: 13.75, lng: 100.5 };
   const x = a.chart({ ...p, time: { h: 9, min: 30 } }), y = a.chart({ ...p, time: null });
   assert.equal(x.known, true);

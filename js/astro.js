@@ -1,5 +1,5 @@
-/* แกนคำนวณดวง: ตำแหน่งดาวจริงจาก astronomy-engine แปลงเป็นราศีนิรายนะ (อายนางศะลาหิรี)
-   ทุกฟังก์ชันรับวันที่แบบ {y,m,d} (ค.ศ.) และเวลาไทย UTC+7 */
+/* Core engine: real planet positions from astronomy-engine, turned into sidereal signs (Lahiri ayanamsa).
+   Every function takes dates as {y,m,d} in CE and Thai time, UTC+7 */
 (function (root) {
   const DD = (root.DD = root.DD || {});
   const A = root.Astronomy || (typeof require === 'function' ? require('../vendor/astronomy.browser.min.js') : null);
@@ -24,7 +24,7 @@
   const centuries = (date) => (date.getTime() / 864e5 + 2440587.5 - 2451545) / 36525;
   const ayanamsa = (date) => { const T = centuries(date); return 23.85306 + 1.39697 * T + 0.000308 * T * T; };
 
-  /* ลองจิจูดสายนะของดาว (องศา) ตามหมายเลขดาวไทย */
+  /* tropical longitude in degrees, by Thai planet number */
   const BODY = { 2: 'Moon', 3: 'Mars', 4: 'Mercury', 5: 'Jupiter', 6: 'Venus', 7: 'Saturn', 0: 'Uranus' };
   function tropical(p, date) {
     if (p === 1) return A.SunPosition(date).elon;
@@ -50,7 +50,7 @@
     return mod(asc - ayanamsa(date), 360);
   }
 
-  /* ดิถีจากมุมห่างจันทร์-อาทิตย์จริง */
+  /* lunar day from the real Moon-Sun angle */
   function tithi(date) {
     const el = mod(tropical(2, date) - tropical(1, date), 360);
     const n = Math.floor(el / 12);
@@ -58,7 +58,7 @@
   }
   const nakshatra = (moonLon) => Math.floor(moonLon / (360 / 27));
 
-  /* วันเกิดแบบไทย: วันใหม่เริ่ม 06:00 และพุธหลัง 18:00 เป็นราหู */
+  /* Thai birth day: a new day starts at 06:00, and Wednesday after 18:00 is Rahu */
   const DAYPLANET = [1, 2, 3, 4, 5, 6, 7];
   function birthPlanet(d, time) {
     let wd = weekday(d);
@@ -68,7 +68,7 @@
     return DAYPLANET[wd];
   }
 
-  /* ทักษา */
+  /* Thaksa */
   const TAKSA = [1, 2, 3, 4, 7, 5, 8, 6];
   const TAKSA_YEARS = { 1: 6, 2: 15, 3: 8, 4: 17, 7: 10, 5: 19, 8: 12, 6: 21 };
   const taksaRole = (birthP, p) => mod(TAKSA.indexOf(p) - TAKSA.indexOf(birthP), 8);
@@ -87,11 +87,11 @@
   const ageAt = (b, t) => (serial(t) - serial(b)) / 365.2425;
   function fullAge(b, t) { return t.y - b.y - (t.m < b.m || (t.m === b.m && t.d < b.d) ? 1 : 0); }
 
-  /* ยามอัฐกาล: 8 ยาม ยามละ 90 นาที เริ่ม 06:00 / 18:00 ด้วยดาวเจ้าวัน */
+  /* planetary hours: 8 by day, 8 by night, 90 minutes each from 06:00 / 18:00, starting with the day's planet */
   const YAM_DAY = [1, 6, 4, 2, 7, 5, 3], YAM_NIGHT = [1, 5, 2, 6, 3, 7, 4];
   const yams = (p, night) => { const s = night ? YAM_NIGHT : YAM_DAY, i = s.indexOf(p); return Array.from({ length: 8 }, (_, k) => s[(i + k) % 7]); };
 
-  /* ตรุษจีน: จันทร์ดับครั้งที่สองหลังเดือนที่มีเหมายัน (เวลาจีน UTC+8) */
+  /* Lunar New Year: second new Moon after the month that holds the winter solstice (China time, UTC+8) */
   const cnDay = (date) => Math.floor((date.getTime() + 8 * 3600e3) / 864e5);
   const cnyCache = {};
   function chineseNewYear(y) {
@@ -99,7 +99,7 @@
     const sol = cnDay(A.Seasons(y - 1).dec_solstice.date);
     let nm = A.SearchMoonPhase(0, new Date(Date.UTC(y - 1, 10, 15)), 40).date, last = nm;
     while (cnDay(nm) <= sol) { last = nm; nm = A.SearchMoonPhase(0, new Date(nm.getTime() + 25 * 864e5), 10).date; }
-    let k = y === 2034 ? 3 : 2; /* ปี 2033 มีเดือน 11 สองหน */
+    let k = y === 2034 ? 3 : 2; /* 2033 has two eleventh months */
     for (nm = last; k > 0; k--) nm = A.SearchMoonPhase(0, new Date(nm.getTime() + 25 * 864e5), 10).date;
     const t = new Date(cnDay(nm) * 864e5);
     return (cnyCache[y] = { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() });
@@ -107,7 +107,7 @@
   const animalOfYear = (y) => mod(y - 4, 12);
   function chineseYear(d) { return serial(d) < serial(chineseNewYear(d.y)) ? d.y - 1 : d.y; }
 
-  /* ความสัมพันธ์นักษัตร (0=ชวด … 11=กุน) */
+  /* zodiac animal relations (0 = Rat … 11 = Pig) */
   const HAI = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8];
   const PO = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2];
   const HENG = [[3], [10, 7], [5, 8], [0], [4], [2, 8], [6], [1, 10], [2, 5], [9], [1, 7], [11]];
@@ -123,7 +123,7 @@
     return r;
   }
 
-  /* ผูกดวง */
+  /* cast the chart */
   function chart(profile) {
     const known = !!profile.time, t = profile.time || { h: 12, min: 0 };
     const date = utc(profile, t.h, t.min), pos = positions(date);

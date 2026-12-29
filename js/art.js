@@ -1,4 +1,4 @@
-/* ภาพประกอบทั้งหมดวาดด้วย SVG */
+/* All illustrations are drawn in SVG */
 (function () {
 const DD = window.DD;
 const R = '#c4202c', K = '#5a0d1a', Y = '#ffc727', P = '#ffc2c6', W = '#fff6f4', O = '#f5832b', T = '#0e8f8a', B = '#58b4e5', V = '#7b4aa8';
@@ -11,14 +11,14 @@ const GLYPH = ['M12 21V9C12 4 8 3 6 5S5 10 7 11M12 9c0-5 4-6 6-4s1 5-1 6','M7 15
 const glyph = (i, x, y, s, c, w = 1.8) => `<path d="${GLYPH[i]}" transform="translate(${f1(x - 12 * s)} ${f1(y - 12 * s)}) scale(${s})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const signIcon = (i) => `<svg viewBox="0 0 24 24" aria-hidden="true">${glyph(i, 12, 12, 1, 'currentColor')}</svg>`;
 
-/* ดวงจันทร์ตามข้างขึ้นข้างแรมจริง el = มุมห่างจากอาทิตย์ */
+/* Moon disc at its real phase, el = angle from the Sun */
 function moonDisc(cx, cy, r, el, lit = '#fff6d8', dark = '#7a1223') {
   const k = Math.cos((el * Math.PI) / 180), wax = el < 180, rx = Math.abs(k) * r;
   const s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1;
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${dark}"/><path d="M${cx} ${cy - r}A${r} ${r} 0 0 ${s1} ${cx} ${cy + r}A${f1(rx)} ${r} 0 0 ${s2} ${cx} ${cy - r}Z" fill="${lit}"/>`;
 }
 
-/* วงล้อราศีจักรแบบไทย เมษอยู่บนสุด เวียนทวนเข็ม */
+/* Thai zodiac wheel, Aries at the top, running anticlockwise */
 function wheel({ pos, asc = null, base = null, el = null, deco = false, label }) {
   const C = 300, ang = (lon) => -90 - (lon - 15); let s = '';
   if (deco) s += `<g class="spin">${petals(C, C, 236, 60, 22, 36, Y)}${petals(C, C, 232, 40, 15, 36, O)}</g><circle cx="300" cy="300" r="240" fill="${K}"/>`;
@@ -33,7 +33,7 @@ function wheel({ pos, asc = null, base = null, el = null, deco = false, label })
   s += `<circle cx="300" cy="300" r="176" fill="${deco ? '#a3172a' : '#c4202c'}"/>`;
   for (let i = 0; i < 12; i++) { const [a, b] = pt(C, C, 176, ang(i * 30)), [c, d] = pt(C, C, 74, ang(i * 30)); s += `<path d="M${f1(a)} ${f1(b)}L${f1(c)} ${f1(d)}" stroke="#ffffff40"/>`; }
   if (base !== null) for (let i = 0; i < 12; i++) { const [a, b] = pt(C, C, 88, ang(((base + i) % 12) * 30 + 15)); s += `<text x="${f1(a)}" y="${f1(b + 4)}" text-anchor="middle" font-size="13" fill="#ffd9da">${DD.HOUSES[i].n}</text>`; }
-  /* จัดดาวไม่ให้ทับกัน: ดาวที่ใกล้กันย้ายเข้าวงใน */
+  /* keep planets from overlapping: close ones move to an inner ring */
   const placed = [];
   for (const o of DD.astro.PLANETS.map((p) => pos[p]).sort((a, b) => a.lon - b.lon)) {
     let r = 154; const near = (q) => { const [a, b] = pt(C, C, r, ang(o.lon)), [c, d] = pt(C, C, q.r, ang(q.lon)); return Math.hypot(a - c, b - d) < 31; };
@@ -42,13 +42,13 @@ function wheel({ pos, asc = null, base = null, el = null, deco = false, label })
     const q = DD.PLANETS[o.p], [x, y] = pt(C, C, r, ang(o.lon)), [m, n] = pt(C, C, 176, ang(o.lon)), [m2, n2] = pt(C, C, r + 14, ang(o.lon));
     s += `<path d="M${f1(m)} ${f1(n)}L${f1(m2)} ${f1(n2)}" stroke="${q.c}" stroke-width="2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="${q.c}" stroke="#fff" stroke-width="2"/><text x="${f1(x)}" y="${f1(y + 6.5)}" text-anchor="middle" font-size="19" font-family="Chonburi,serif" fill="${q.ink}">${q.num}</text>`;
   }
-  if (asc !== null) { const [a, b] = pt(C, C, 236, ang(asc)), [c, d] = pt(C, C, 166, ang(asc)); s += `<path d="M${f1(a)} ${f1(b)}L${f1(c)} ${f1(d)}" stroke="${K}" stroke-width="5"/>`; const [e, g] = pt(C, C, 252, ang(asc)); s += `<circle cx="${f1(e)}" cy="${f1(g)}" r="17" fill="${K}"/><text x="${f1(e)}" y="${f1(g + 6)}" text-anchor="middle" font-size="18" font-family="Chonburi,serif" fill="${Y}">ล</text>`; }
+  if (asc !== null) { const [a, b] = pt(C, C, 236, ang(asc)), [c, d] = pt(C, C, 166, ang(asc)); s += `<path d="M${f1(a)} ${f1(b)}L${f1(c)} ${f1(d)}" stroke="${K}" stroke-width="5"/>`; const [e, g] = pt(C, C, 252, ang(asc)); s += `<circle cx="${f1(e)}" cy="${f1(g)}" r="17" fill="${K}"/><text x="${f1(e)}" y="${f1(g + 6)}" text-anchor="middle" font-size="18" font-family="Chonburi,serif" fill="${Y}">L</text>`; }
   s += petals(C, C, 52, 18, 8, 16, Y) + (el !== null ? moonDisc(300, 300, 54, el) : `<circle cx="300" cy="300" r="54" fill="${K}"/>`);
   const v = deco ? '0 0 600 600' : asc !== null ? '26 26 548 548' : '64 64 472 472';
-  return `<svg viewBox="${v}" role="img" aria-label="${label || 'วงล้อราศีแสดงตำแหน่งดาว'}">${s}</svg>`;
+  return `<svg viewBox="${v}" role="img" aria-label="${label || 'Zodiac wheel showing planet positions'}">${s}</svg>`;
 }
 
-/* ===== ไพ่ทาโรต์ 120×200 ===== */
+/* ===== tarot cards 120x200 ===== */
 const cir = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const rect = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
 const pa = (d, c) => `<path d="${d}" fill="${c}"/>`;
@@ -109,16 +109,16 @@ function cardArt(c, plain) {
       s += sym[c.suit](88, top + 14, 1);
     }
   }
-  return `<svg viewBox="0 0 120 200" role="img" aria-label="${plain ? '' : `ไพ่${c.n}`}"><clipPath id="${id}"><rect width="120" height="200" rx="9"/></clipPath><g clip-path="url(#${id})">${s}</g><rect x="2" y="2" width="116" height="196" rx="8" fill="none" stroke="#fff6f4" stroke-width="4"/><rect x="4.500" y="4.500" width="111" height="191" rx="6" fill="none" stroke="${K}"/></svg>`;
+  return `<svg viewBox="0 0 120 200" role="img" aria-label="${plain ? '' : `${c.n} card`}"><clipPath id="${id}"><rect width="120" height="200" rx="9"/></clipPath><g clip-path="url(#${id})">${s}</g><rect x="2" y="2" width="116" height="196" rx="8" fill="none" stroke="#fff6f4" stroke-width="4"/><rect x="4.500" y="4.500" width="111" height="191" rx="6" fill="none" stroke="${K}"/></svg>`;
 }
 const cardBack = `<svg viewBox="0 0 120 200" aria-hidden="true"><rect width="120" height="200" rx="9" fill="${W}"/><rect x="5" y="5" width="110" height="190" rx="6" fill="${R}"/>${petals(60, 100, 16, 30, 11, 12, Y)}${cir(60, 100, 15, K)}${cres(62, 100, 9)}${[[60, 26], [60, 174]].map(([x, y]) => star(x, y, 11, Y, 8)).join('')}</svg>`;
 
-/* มือและใบหน้า */
+/* hand and face */
 const HAND = 'M100 402C96 372 90 352 78 330C62 302 44 282 30 262C18 244 32 228 50 238C66 247 80 262 92 270C96 240 92 200 88 164C84 128 82 96 84 74C86 54 110 54 114 74C118 102 120 136 126 172L132 172C130 134 128 90 132 56C134 34 162 34 164 56C166 92 166 134 168 172L174 172C176 138 178 102 184 74C188 54 214 58 212 80C210 114 208 146 208 180L214 184C220 160 226 136 234 116C242 98 264 106 260 126C254 160 252 196 252 232C252 280 246 320 232 348C224 366 222 384 222 402Z';
-const hand = (lines) => `<svg viewBox="14 24 262 390" role="img" aria-label="ภาพฝ่ามือพร้อมเส้นที่เลือก"><path d="${HAND}" fill="#f7c9a4"/><path d="M234 116c8-18 30-10 26 10-6 34-8 70-8 106 0 48-6 88-20 116-8 18-10 36-10 54h-22c0-40 26-60 30-130 2-50-2-110 4-156z" fill="#eeb18a"/><path d="M88 164q14 6 34-2M130 168q18 6 36 0M172 170q18 6 36 4M214 186q16 8 36 8" fill="none" stroke="#d98f68" stroke-width="2.500"/>${lines}</svg>`;
+const hand = (lines) => `<svg viewBox="14 24 262 390" role="img" aria-label="Palm with the selected line"><path d="${HAND}" fill="#f7c9a4"/><path d="M234 116c8-18 30-10 26 10-6 34-8 70-8 106 0 48-6 88-20 116-8 18-10 36-10 54h-22c0-40 26-60 30-130 2-50-2-110 4-156z" fill="#eeb18a"/><path d="M88 164q14 6 34-2M130 168q18 6 36 0M172 170q18 6 36 4M214 186q16 8 36 8" fill="none" stroke="#d98f68" stroke-width="2.500"/>${lines}</svg>`;
 const FACE = `<path d="M52 150C44 128 34 150 40 176C44 198 54 206 62 204ZM248 150c8-22 18 0 12 26-4 22-14 30-22 28z" fill="#eeb18a"/><path d="M150 32C88 32 54 84 54 150C54 232 98 326 150 326S246 232 246 150C246 84 212 32 150 32Z" fill="#f7c9a4"/><path d="M150 32c62 0 96 52 96 118 0 82-44 176-96 176 40-20 72-100 72-176 0-60-24-104-72-118z" fill="#eeb18a"/><path d="M150 14C70 10 34 70 48 150c6-40 24-72 50-88 44 14 92 10 118-8 22 20 32 58 36 96C266 70 230 10 150 14z" fill="#3a0a12"/><path d="M86 130q22-14 44-2M170 128q22-12 44 2" stroke="#3a0a12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M88 152q20-14 40 0-20 12-40 0zM172 152q20-14 40 0-20 12-40 0z" fill="#fff"/><circle cx="108" cy="151" r="7" fill="#3a0a12"/><circle cx="192" cy="151" r="7" fill="#3a0a12"/><path d="M146 140c0 30-14 52-16 64 6 12 34 12 40 0" fill="none" stroke="#d98f68" stroke-width="3.500" stroke-linecap="round"/><path d="M120 254q30-18 60 0-30 26-60 0z" fill="#c4202c"/><path d="M120 254q30 6 60 0" stroke="#5a0d1a" stroke-width="2" fill="none"/>`;
 
-/* ภาพประกอบเครื่องมือ 240×130 */
+/* tool pictures 240x130 */
 const mini = (id) => {
   const a = {
     today: () => sun(120, 128, 56, Y) + cir(120, 128, 46, O) + pa('M0 116q30-12 60 0t60 0 60 0 60 0V130H0z', R),
@@ -127,7 +127,7 @@ const mini = (id) => {
     sign: () => [8, 9, 10, 0, 4, 7].map((g, i) => cir(40 + (i % 3) * 80, 34 + Math.floor(i / 3) * 66, 29, i % 2 ? Y : W) + glyph(g, 40 + (i % 3) * 80, 34 + Math.floor(i / 3) * 66, 1.5, R, 2)).join(''),
     tarot: () => [[-22, 8, 17], [0, 6, 19], [22, 8, 18]].map(([r, , n], i) => `<g transform="translate(${66 + i * 54} ${i === 1 ? 14 : 24}) rotate(${r} 0 130)"><g transform="translate(-42 0) scale(.72)">${cardArt(DD.CARDS[n], true).replace('<svg ', '<svg width="120" height="200" ')}</g></g>`).join(''),
     siamsi: () => [-30, -18, -7, 5, 16, 28].map((x, i) => `<g transform="rotate(${x / 1.6} 120 130)">${rect(116 + x, 14 + (i % 3) * 9, 9, 90, Y, 4) + rect(116 + x, 14 + (i % 3) * 9, 9, 14, R, 4)}</g>`).join('') + pa('M76 70h88l-8 60H84z', K) + pa('M130 70h34l-8 60h-26z', '#3a0a12') + rect(72, 64, 96, 12, O, 5),
-    numbers: () => `<g font-family="Chonburi,serif" text-anchor="middle">${[['๔', 46, 96, 104, K], ['๕', 122, 112, 128, R], ['๙', 200, 90, 96, K]].map(([t, x, y, s, c]) => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}">${t}</text>`).join('')}</g>`,
+    numbers: () => `<g font-family="Chonburi,serif" text-anchor="middle">${[['4', 46, 96, 104, K], ['5', 122, 112, 128, R], ['9', 200, 90, 96, K]].map(([t, x, y, s, c]) => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}">${t}</text>`).join('')}</g>`,
     match: () => cir(88, 76, 52, R) + cir(152, 76, 52, Y) + pa('M120 35a52 52 0 0 1 0 82 52 52 0 0 1 0-82z', O) + pa('M120 98c-24-19-18-37-8-34 6 2 8 8 8 8s2-6 8-8c10-3 16 15-8 34z', W),
     animal: () => ln('M0 12Q120 40 240 12', Y, 3) + [[60, 26, 0.8], [120, 32, 1.15], [180, 26, 0.8]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})">${rect(-10, 0, 20, 6, Y)}${pa('M0 6c-40 0-40 54 0 54s40-54 0-54z', R)}${ln('M0 6v54M-14 9c-12 14-12 34 0 48M14 9c12 14 12 34 0 48', '#7a1223', 2)}${rect(-10, 59, 20, 6, Y)}${ln('M-4 66v14M0 66v18M4 66v14', Y, 2)}</g>`).join(''),
     rerk: () => rect(56, 18, 128, 120, W, 8) + rect(56, 18, 128, 32, R, 8) + rect(56, 40, 128, 10, R) + [80, 160].map((x) => rect(x - 4, 8, 8, 24, K, 4)).join('') + Array.from({ length: 15 }, (_, i) => cir(78 + (i % 5) * 21, 68 + Math.floor(i / 5) * 22, 7, [6, 9].includes(i) ? Y : i === 7 ? R : P)).join(''),
