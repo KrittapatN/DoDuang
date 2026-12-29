@@ -39,6 +39,7 @@ header#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
 #who{margin-left:auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header button{background:#8a1a2b;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 14px;font:600 15px/1.4 var(--body);cursor:pointer}
 #menuBtn{background:var(--yel);color:var(--deep)}
+#lang{display:flex;gap:2px;align-items:center;padding:0 5px;letter-spacing:0}#lang span{padding:5px 7px;border-radius:6px}#lang .on{background:#fff;color:var(--deep)}
 @media(min-width:960px){#quick{display:flex}#who{margin-left:0}}
 
 /* buttons and forms */

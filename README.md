@@ -1,6 +1,6 @@
 # DoDuang
 
-A fortune telling site in English that brings together Thai, Chinese, Korean and Western arts: 38 tools, each with an explanation in pictures and a longer reading "in depth". It is fully static. There is no server, no build step, and no birth data leaves the browser. Years are in CE.
+A fortune telling site in English and Thai that brings together Thai, Chinese, Korean and Western arts: 38 tools, each with an explanation in pictures and a longer reading "in depth". It is fully static. There is no server, no build step, and no birth data leaves the browser. Years are in CE in both languages.
 
 ## Run it
 
@@ -63,6 +63,8 @@ It runs on any static host such as GitHub Pages, Netlify or Cloudflare Pages. Up
 ```
 index.html
 css/style.css
+js/boot.js         picks the language and loads the scripts in order
+js/th/             Thai version of the pages, readings and shared texts, same file names as js/
 js/astro.js        planets, rising sign, lunar day, Thaksa, Lunar New Year
 js/cn.js           Four Pillars, Zi Wei, I Ching, feng shui, almanac
 js/sky.js          Western chart, houses, aspects, transits, sky
@@ -72,11 +74,17 @@ js/art.js, art2.js SVG illustrations
 js/ui.js           storage, birth form, shared helpers
 js/deep.js         the "in depth" rows and their source lines
 js/app.js          routes and menu
-js/data/           all readings, edit texts here (deep-*.js = longer texts, sources.js = sources)
+js/data/           all English readings, edit texts here (deep-*.js = longer texts, sources.js = sources)
 js/pages/          code of each page
 vendor/            Astronomy Engine 2.1.19 (MIT) and licence of the d3-celestial star data (BSD-3)
 tests/             run with npm test
 ```
+
+## Languages
+
+The TH / EN button in the top bar reloads the same page in the other language and remembers the choice in the browser. `?lang=th` or `?lang=en` in the address opens a language directly. The first visit is in English. Birth details and the journal are shared by both.
+
+`js/boot.js` lists every script. Files under `SHARED` hold calculations only; every other file has a Thai twin in `js/th/`. When you change a page or a reading, change both files. `tests/th.test.js` checks that the two stay the same shape. Fixed words in `index.html` carry their Thai text in `data-th`.
 
 ## Texts we studied
 
